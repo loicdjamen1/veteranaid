@@ -77,3 +77,7 @@ The rest can be designed now.
 1. Take H1 to H9 to the founder for agreement, one recommendation each.
 2. Update `docs/requirements.md` and add stories for FR-26 to FR-31 (M8).
 3. Hand back to the Enterprise Architect for the Preliminary phase (principles) and Phase A (vision).
+
+## Resolution (2026-12-01)
+
+The founder agreed every recommendation except two. M4's dollar amount stays open as AS-57, and L2 goes to the security engineer. The changes are in `docs/requirements.md` v2.3 under "Changes in v2.3". The "Ready check" above no longer applies, because the findings are agreed.
