@@ -16,7 +16,8 @@ Source events are the JSON security log (login_succeeded, login_failed, access_d
 | D08 | Partner API 401 or 429 bursts from one key | ≥ 50 in 10 min | Medium | PB6 |
 | D09 | `CHATBOT_ENABLED` changed | Any | Info | Confirm it was intended |
 | D10 | Audit trail or security log read by any role other than the security engineer | Any | **Critical** | Treat as a compromise (PB1) |
-| D11 | Secret found by CI or pre-commit | Any | High | PB3 |
+| D11 | Secret found by CI or pre-commit, or by GitHub secret scanning | Any | High | PB3 |
+| D12 | A new GitHub app, deploy key, webhook or collaborator, or a branch protection change | Any | High | Confirm with the founder; remove if unknown |
 
 ## Incident playbooks
 

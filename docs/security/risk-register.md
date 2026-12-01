@@ -25,4 +25,11 @@ Risk appetite (Company story): **zero tolerance** for cross-state exposure, vete
 | R15 | A rural county in the intake queue identifies a veteran to the PM | 2 | 2 | 4 | Founder | **Accept** (county is needed for assignment), or reduce by showing a region | 2×2 = 4 | ☐ |
 | R16 | Chatbot cost overrun | 2 | 2 | 4 | Founder | **Reduce:** spending limit, 20-message cap, kill switch | 1×2 = 2 | ☐ |
 
+| R17 | The AI agent, working with the founder's full sign-in, is tricked by content in a page or ticket into a harmful change | 2 | 4 | 8 | Founder | **Reduce:** founder approval for destructive and permission changes; later a scoped bot account; agent actions logged | 1×4 = 4 | ☐ |
+| R18 | Third-party apps with repo or Confluence access (Cursor, Netlify, Teams, Chat Notifications) are misused or compromised | 2 | 3 | 6 | Founder | **Avoid:** uninstall unused apps; keep a list of approved apps | 1×3 = 3 | ☐ |
+| R19 | One API process holds both states' credentials, so one compromise reaches both states | 2 | 5 | 10 | Founder | **Reduce:** one API container per state (B6). Can't be accepted above L1 under the risk appetite | 1×5 = 5 | ☐ |
+| R20 | SSNs are stored and then breached | 3 | 5 | 15 | Founder | **Avoid:** don't collect SSNs; mask VA file numbers (C34) | 1×4 = 4 | ☐ |
+| R21 | Veteran data is sent to an HMIS without defined controls | 3 | 4 | 12 | Founder | **Reduce:** define the interface per state, PIA, audit each export (C35) | 2×3 = 6 | ☐ |
+| R22 | The GitHub account (and possibly Atlassian and Azure) has no second factor | 3 | 5 | 15 | Founder | **Reduce:** 2FA with a passkey on all three accounts (verify first) | 1×5 = 5 | ☐ |
+
 Sign-off: ____________________ (Loic Djamen, founder)   Date: __________

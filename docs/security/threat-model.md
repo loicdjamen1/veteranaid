@@ -13,6 +13,9 @@ Based on `docs/architecture.drawio` (trust boundaries TB1 to TB5) and `docs/requ
 | TB3 to TB5: App to AI | The chatbot service to the Azure AI Foundry model endpoint over a private link | Redacted chat text (Restricted before redaction) |
 | TB3 to outside: Email | Notifications and resets | Fixed text, reset token |
 | TB4 to backup (not drawn yet) | Per-state backups | All veteran data |
+| HMIS (not drawn yet) | Per-state entry or export of client data to the local HMIS (C35) | Veteran profile and status (Restricted) |
+| Tooling | Claude, Cursor and Netlify apps on GitHub; draw.io, Teams and Chat Notifications apps on Confluence; the AI agent in the founder's browser | Design documents; code; a potential path to settings |
+| Inside the `api` process | Holds both states' database credentials and mounts one uploads volume (C37) | Credentials for all veteran data |
 | Organization to organization | **Must not exist** | n/a |
 
 ## 2. What can go wrong? STRIDE per boundary
@@ -40,6 +43,10 @@ Based on `docs/architecture.drawio` (trust boundaries TB1 to TB5) and `docs/requ
 | T19 | Secrets | I | The AI key or database credentials committed or logged | T1552 |
 | T20 | Email | S | A phishing copy of the notification email | T1566 |
 | T21 | All | R | No alerting, so incidents go unnoticed | NIST CSF DE |
+| T22 | `api` process | E, I | Remote code execution in the one API process exposes both states' credentials | T1190; SP-05 |
+| T23 | GitHub, Atlassian, Azure accounts | S | Founder account taken over (no second factor) | T1078 |
+| T24 | Tooling apps and the AI agent | T, E | Third-party app misuse, or prompt injection steering the agent | T1199; OWASP agentic guidance |
+| T25 | HMIS export | I | Veteran data exported without controls, or to the wrong state's HMIS | LINDDUN (data disclosure) |
 
 ## LINDDUN on personal data flows
 
@@ -58,8 +65,8 @@ Based on `docs/architecture.drawio` (trust boundaries TB1 to TB5) and `docs/requ
 Each threat maps to the SR changes in `security-requirements-proposed.md` and to the tests in `test-plan.md`.
 
 Ranked by business impact, with the worst day first:
-1. T05 and T03 (cross-state or cross-veteran exposure)
-2. T11 and T12 (account takeover)
+1. T05, T22 and T03 (cross-state or cross-veteran exposure)
+2. T11, T12 and T23 (account takeover, including the founder's tool accounts)
 3. T06 (malicious upload)
 4. T18 (pipeline)
 5. T21 (blind to incidents)
@@ -78,6 +85,7 @@ Ranked by business impact, with the worst day first:
   - **OR: the API returns it**
     - The organization is taken from the request (T04). *Control:* organization from the identity database only; tamper test.
     - A bug selects the wrong database (T05). *Controls:* per-state database users with no cross grants; the connection is chosen by a single function; X-ORG on every endpoint.
+    - RCE in the single `api` process, which holds both states' credentials (T22). *Control:* one API container per state (B6).
     - IDOR on a Virginia ID (T03). *Controls:* random IDs, an ownership check, X-ORG.
   - **OR: a side channel leaks it**
     - An export, search or cache is shared. *Control:* SR-5 extension.

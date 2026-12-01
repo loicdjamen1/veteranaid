@@ -46,6 +46,18 @@ Where tests run:
 | SR-16 | A direct push to main; a planted fake secret; a known vulnerable package; an SBOM per release | Configuration and CI | REL | Refused; CI fails; CI fails; SBOM present |
 | SR-17 | A PIA exists before the chatbot or upload tickets start | Manual | M | Approved by the founder |
 
+## Tool and account configuration checks (before build, then quarterly)
+
+| Check | Pass criterion |
+| --- | --- |
+| GitHub: visibility, branch protection, rulesets | Private; `main` needs a PR, 1 review and passing checks; no force-push |
+| GitHub: installed apps, deploy keys, webhooks, Actions secrets | Only approved apps; each key, hook and secret has a recorded reason |
+| GitHub: secret scanning, push protection, Dependabot alerts and updates | All on |
+| GitHub, Atlassian, Azure accounts | 2FA on (passkey preferred) |
+| Confluence: space permissions and apps | Named users only once others join; only approved apps |
+| Jira: project access, assignees, status | Private once others join; every SR ticket has an owner; statuses true |
+| One API container per state (after B6) | The Maryland container has no Virginia credentials or mounts (test: inspect environment and mounts) |
+
 ## Scans (these are not pen tests)
 
 | Scan | Scope | Where | Pass criterion |
