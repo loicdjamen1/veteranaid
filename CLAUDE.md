@@ -9,7 +9,7 @@ VeteranAid is a **fictional** nonprofit that helps homeless and at-risk veterans
 ## Stack
 
 - Python 3, FastAPI API in `api/`
-- Postgres with three databases: `identity` (logins, roles, organisation), `org_maryland` and `org_virginia`. Each organisation has its own database user, which cannot connect to the other's database.
+- Postgres with three databases: `identity` (veteran and partner logins, plus every user's role and organisation; staff sign in through Entra ID with MFA and are only mapped here, with no staff passwords stored), `org_maryland` and `org_virginia`. Each organisation has its own database user, which cannot connect to the other's database.
 - Simple HTML and JavaScript front ends: `web/` (public veteran site) and `admin/` (staff portal, its own container and port)
 - ClamAV container for upload scanning
 - Docker Compose for everything; Azure AI Foundry for the chatbot (called over HTTPS, not a container)
