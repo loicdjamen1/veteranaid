@@ -44,7 +44,7 @@ Design can continue. **Nothing may be built until fixes B1 to B6 are done.** No 
 | `threat-model.md` | The four questions, STRIDE per trust boundary, LINDDUN, ranking, and attack trees for the top 3 |
 | `test-plan.md` | Every security test: type, where it runs, pass criterion. Scans and pen tests listed separately |
 | `risk-register.md` | 22 risks scored 1 to 25, with recommended treatment. **Founder sign-off column empty** |
-| `detection-and-response.md` | 11 detection rules, 6 incident playbooks and the AI kill switch |
+| `detection-and-response.md` | 12 detection rules, 6 incident playbooks and the AI kill switch |
 
 ## Frameworks: applicability record
 
