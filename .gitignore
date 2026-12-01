@@ -20,12 +20,40 @@ exports/
 *.sqlite
 *.db
 
-# Infrastructure state can hold secrets
+# Terraform (GitHub's standard Terraform template, github/gitignore)
+# State, variables and plans can hold secrets. Keep .terraform.lock.hcl committed.
+# Local .terraform directories
+.terraform/
+
+# .tfstate files
 *.tfstate
 *.tfstate.*
-.terraform/
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Exclude all .tfvars files, which are likely to contain sensitive data
 *.tfvars
+*.tfvars.json
 !example.tfvars
+
+# Ignore override files as they are usually used to override resources locally
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Ignore transient lock info files created by terraform apply
+.terraform.tfstate.lock.info
+
+# Saved plans (terraform plan -out=tfplan) can contain secrets in plain text
+*.tfplan
+tfplan
+
+# Ignore CLI configuration files
+.terraformrc
+terraform.rc
 
 # Dependencies and build output
 node_modules/
