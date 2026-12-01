@@ -70,6 +70,8 @@ When you build a feature, write the tests listed in its requirement too. A cross
 - Ask Loic before anything hard to undo: deleting files or data, force-pushing, rewriting history, changing permissions or spending money.
 - Do not add a dependency without saying why it is needed and that it is maintained.
 
-## Open question
+## SR-1 cover and support (decided 2026-12-01)
 
-SR-1 exceptions: how a supervisor covers for an absent caseworker, and how a staff admin handles support, without a standing exception. Until Loic decides, build no exception path: reassignment is the only way to change who sees a record.
+- Cover for an absent caseworker is by reassignment only, done by a program manager of the same organization. Build no temporary or break-glass access path.
+- Staff admin support is account-only: unlock, disable, re-send a reset to the email on file, reset staff MFA. No access to veteran records.
+- Release-one requirements and their agreed values are in `docs/requirements.md`. Build only rows marked Ready, from a Jira ticket.
