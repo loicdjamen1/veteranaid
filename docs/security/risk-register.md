@@ -1,0 +1,35 @@
+# Risk register v0.1
+
+Score = likelihood (1 to 5) times impact (1 to 5). Bands: 15 to 25 high, 8 to 14 medium, 1 to 7 low.
+
+Risk appetite (Company story): **zero tolerance** for cross-state exposure, veteran data leaving the approved cloud or training models, the chatbot deciding eligibility or giving legal advice, and late or wrong grant reports. **Slower delivery and manual workarounds are acceptable.**
+
+**The AI Security Engineer recommends a treatment; only the founder accepts a risk.** A risk without a signature stays open.
+
+| ID | Risk | L | I | Score | Owner | Recommended treatment | Residual (L×I) | Founder sign-off |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R01 | One state's veteran data shown to the other state (API bug, IDOR, wrong DB) | 2 | 5 | 10 | Founder; controls: Claude Code | **Reduce:** per-state DB users and keys, server-side org, X-ORG on every endpoint, pen test. Appetite is zero, so it can't be accepted above L1. | 1×5 = 5 | ☐ |
+| R02 | Repo is public and `main` unprotected: design exposed, unreviewed changes | 4 | 3 | 12 | Founder | **Avoid:** make it private and protect `main` now (B1) | 1×3 = 3 | ☐ |
+| R03 | Account takeover through in-person recovery or an email change | 3 | 4 | 12 | Founder; process: PMs | **Reduce:** SR-10, alert D05, caseworker training | 2×4 = 8 | ☐ |
+| R04 | Credential stuffing against veteran accounts | 4 | 3 | 12 | Claude Code | **Reduce:** lockout, breached-password check, WAF rate limits, D03 and D04 | 2×3 = 6 | ☐ |
+| R05 | A malicious upload reaches a caseworker | 3 | 4 | 12 | Claude Code | **Reduce:** content checks, ClamAV, flattening, download-only. **Residual to accept:** new malware the scanner misses | 2×3 = 6 | ☐ |
+| R06 | Chatbot gives harmful, eligibility or legal answers | 3 | 4 | 12 | Founder | **Reduce:** our output filter, fixed handoff, kill switch, PIA. The model's refusal does not count | 2×3 = 6 | ☐ |
+| R07 | A caseworker and PM collude to assign and browse cases | 2 | 4 | 8 | Founder | **Reduce:** audit trail, veterans can see who viewed them, D10 review | 1×4 = 4 | ☐ |
+| R08 | A secret (AI key, DB credentials) leaks | 3 | 4 | 12 | Claude Code | **Reduce:** gitleaks in CI (B2), secret store, rotation playbook PB3 | 1×4 = 4 | ☐ |
+| R09 | A backup is restored into the wrong state, or stolen | 1 | 5 | 5 | Founder | **Reduce:** per-state backups and keys, X-ORG drill (SR-13) | 1×5 = 5 | ☐ |
+| R10 | A session is hijacked on a shared computer | 4 | 3 | 12 | Claude Code | **Reduce:** 15-minute idle, one session, sign-out clears everything | 2×3 = 6 | ☐ |
+| R11 | A staff Entra account is phished | 3 | 4 | 12 | Founder | **Reduce:** MFA via conditional access (phishing-resistant for staff admins recommended), least privilege, D02 and D03 | 2×3 = 6 | ☐ |
+| R12 | A dependency or the pipeline is compromised | 2 | 4 | 8 | Claude Code | **Reduce:** SR-16 (pinning, SBOM, scans, protected main) | 1×4 = 4 | ☐ |
+| R13 | A partner key leaks or outlives the partnership | 3 | 3 | 9 | Staff admin | **Reduce:** hashed key, shown once, revoked within 1 business day, D08 | 2×2 = 4 | ☐ |
+| R14 | No detection or incident response: an attack goes unnoticed | 4 | 4 | 16 | Founder | **Reduce:** SR-15, the playbooks, a quarterly exercise | 2×3 = 6 | ☐ |
+| R15 | A rural county in the intake queue identifies a veteran to the PM | 2 | 2 | 4 | Founder | **Accept** (county is needed for assignment), or reduce by showing a region | 2×2 = 4 | ☐ |
+| R16 | Chatbot cost overrun | 2 | 2 | 4 | Founder | **Reduce:** spending limit, 20-message cap, kill switch | 1×2 = 2 | ☐ |
+
+| R17 | The AI agent, working with the founder's full sign-in, is tricked by content in a page or ticket into a harmful change | 2 | 4 | 8 | Founder | **Reduce:** founder approval for destructive and permission changes; later a scoped bot account; agent actions logged | 1×4 = 4 | ☐ |
+| R18 | Third-party apps with repo or Confluence access (Cursor, Netlify, Teams, Chat Notifications) are misused or compromised | 2 | 3 | 6 | Founder | **Avoid:** uninstall unused apps; keep a list of approved apps | 1×3 = 3 | ☐ |
+| R19 | One API process holds both states' credentials, so one compromise reaches both states | 2 | 5 | 10 | Founder | **Reduce:** one API container per state (B6). Can't be accepted above L1 under the risk appetite | 1×5 = 5 | ☐ |
+| R20 | SSNs are stored and then breached | 3 | 5 | 15 | Founder | **Avoid:** don't collect SSNs; mask VA file numbers (C34) | 1×4 = 4 | ☐ |
+| R21 | Veteran data is sent to an HMIS without defined controls | 3 | 4 | 12 | Founder | **Reduce:** define the interface per state, PIA, audit each export (C35) | 2×3 = 6 | ☐ |
+| R22 | The GitHub account (and possibly Atlassian and Azure) has no second factor | 3 | 5 | 15 | Founder | **Reduce:** 2FA with a passkey on all three accounts (verify first) | 1×5 = 5 | ☐ |
+
+Sign-off: ____________________ (Loic Djamen, founder)   Date: __________
