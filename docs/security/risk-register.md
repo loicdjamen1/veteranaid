@@ -18,7 +18,7 @@ Risk appetite (Company story): **zero tolerance** for cross-state exposure, vete
 | R08 | A secret (AI key, DB credentials) leaks | 3 | 4 | 12 | Claude Code | **Reduce:** gitleaks in CI (B2), secret store, rotation playbook PB3 | 1×4 = 4 | ☐ |
 | R09 | A backup is restored into the wrong state, or stolen | 1 | 5 | 5 | Founder | **Reduce:** per-state backups and keys, X-ORG drill (SR-13) | 1×5 = 5 | ☐ |
 | R10 | A session is hijacked on a shared computer | 4 | 3 | 12 | Claude Code | **Reduce:** 15-minute idle, one session, sign-out clears everything | 2×3 = 6 | ☐ |
-| R11 | A staff Entra account is phished | 3 | 4 | 12 | Founder | **Reduce:** MFA via conditional access (phishing-resistant for staff admins recommended), least privilege, D02 and D03 | 2×3 = 6 | ☐ |
+| R11 | A staff Cognito account is phished | 3 | 4 | 12 | Founder | **Reduce:** MFA required in the Cognito staff pool (phishing-resistant for staff admins recommended), least privilege, D02 and D03 | 2×3 = 6 | ☐ |
 | R12 | A dependency or the pipeline is compromised | 2 | 4 | 8 | Claude Code | **Reduce:** SR-16 (pinning, SBOM, scans, protected main) | 1×4 = 4 | ☐ |
 | R13 | A partner key leaks or outlives the partnership | 3 | 3 | 9 | Staff admin | **Reduce:** hashed key, shown once, revoked within 1 business day, D08 | 2×2 = 4 | ☐ |
 | R14 | No detection or incident response: an attack goes unnoticed | 4 | 4 | 16 | Founder | **Reduce:** SR-15, the playbooks, a quarterly exercise | 2×3 = 6 | ☐ |
@@ -30,6 +30,6 @@ Risk appetite (Company story): **zero tolerance** for cross-state exposure, vete
 | R19 | One API process holds both states' credentials, so one compromise reaches both states | 2 | 5 | 10 | Founder | **Reduce:** one API container per state (B6). Can't be accepted above L1 under the risk appetite | 1×5 = 5 | ☐ |
 | R20 | SSNs are stored and then breached | 3 | 5 | 15 | Founder | **Avoid:** don't collect SSNs; mask VA file numbers (C34) | 1×4 = 4 | ☐ |
 | R21 | Veteran data is sent to an HMIS without defined controls | 3 | 4 | 12 | Founder | **Reduce:** define the interface per state, PIA, audit each export (C35) | 2×3 = 6 | ☐ |
-| R22 | The GitHub account (and possibly Atlassian and Azure) has no second factor | 3 | 5 | 15 | Founder | **Reduce:** 2FA with a passkey on all three accounts (verify first) | 1×5 = 5 | ☐ |
+| R22 | The GitHub account (and possibly Atlassian and AWS) has no second factor | 3 | 5 | 15 | Founder | **Reduce:** 2FA with a passkey on all three accounts (verify first) | 1×5 = 5 | ☐ |
 
 Sign-off: ____________________ (Loic Djamen, founder)   Date: __________

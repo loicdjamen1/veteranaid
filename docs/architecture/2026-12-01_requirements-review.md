@@ -1,5 +1,7 @@
 # Enterprise architect: requirements review and challenge
 
+> Note (2026-12-16): the cloud is now AWS and staff identity is Amazon Cognito (see `docs/decisions.md`). References to Entra ID below are as of this review's date.
+
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-01 |

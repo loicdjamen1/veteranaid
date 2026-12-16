@@ -1,5 +1,7 @@
 # Threat model v0.1 (L0)
 
+Note (2026-12-16): the cloud is now AWS. Staff sign in with Amazon Cognito; the chatbot uses Amazon Bedrock. Threat model v0.2 will run on the Level-1 DFDs in `docs/architecture/`.
+
 Based on `docs/architecture.drawio` (trust boundaries TB1 to TB5) and `docs/requirements.md` v2.3. This becomes v0.2 when the enterprise architect delivers the Level-1 data flow diagrams.
 
 ## 1. What are we working on?
@@ -8,9 +10,9 @@ Based on `docs/architecture.drawio` (trust boundaries TB1 to TB5) and `docs/requ
 | --- | --- | --- |
 | TB1 to TB2: Internet to edge | Veterans, staff and partners reach the website, admin portal and partner API over HTTPS | Credentials, uploads (Restricted), chat text (Restricted), referrals (Confidential) |
 | TB2 to TB3: Edge to app network | WAF and gateway to the website, admin portal, partner API and Core API | Same, plus session tokens |
-| TB2: Identity | Staff sign in through Entra ID (OIDC); veterans and partners through our auth service | Credentials, MFA |
+| TB2: Identity | Staff sign in through Amazon Cognito (OIDC); veterans and partners through our auth service | Credentials, MFA |
 | TB3 to TB4: App to data | The Core API to the Maryland or Virginia database and file store, using per-state database users and keys | All veteran data (Restricted) |
-| TB3 to TB5: App to AI | The chatbot service to the Azure AI Foundry model endpoint over a private link | Redacted chat text (Restricted before redaction) |
+| TB3 to TB5: App to AI | The chatbot service to Amazon Bedrock through a VPC interface endpoint | Redacted chat text (Restricted before redaction) |
 | TB3 to outside: Email | Notifications and resets | Fixed text, reset token |
 | TB4 to backup (not drawn yet) | Per-state backups | All veteran data |
 | HMIS (not drawn yet) | Per-state entry or export of client data to the local HMIS (C35) | Veteran profile and status (Restricted) |
@@ -33,7 +35,7 @@ Based on `docs/architecture.drawio` (trust boundaries TB1 to TB5) and `docs/requ
 | T09 | Chatbot | D | Cost run-up through scripted chat | LLM10 |
 | T10 | Chatbot to TB5 | I | Names or IDs sent to the model despite redaction | LLM02 |
 | T11 | In-person recovery | S | A fake ID is used to take over an account | T1078 |
-| T12 | Staff identity (Entra ID) | S, E | A phished staff account | T1566, T1078 |
+| T12 | Staff identity (Amazon Cognito) | S, E | A phished staff account | T1566, T1078 |
 | T13 | Staff admin lookup | I | Enumerating who is a client | API6 |
 | T14 | Partner API | S, I | A leaked or former partner key is used | API2; T1552 |
 | T15 | Security log | I, R | An insider reads both states' activity; or someone erases their own trail | ASVS Security Logging |
@@ -44,7 +46,7 @@ Based on `docs/architecture.drawio` (trust boundaries TB1 to TB5) and `docs/requ
 | T20 | Email | S | A phishing copy of the notification email | T1566 |
 | T21 | All | R | No alerting, so incidents go unnoticed | NIST CSF DE |
 | T22 | `api` process | E, I | Remote code execution in the one API process exposes both states' credentials | T1190; SP-05 |
-| T23 | GitHub, Atlassian, Azure accounts | S | Founder account taken over (no second factor) | T1078 |
+| T23 | GitHub, Atlassian, AWS accounts | S | Founder account taken over (no second factor) | T1078 |
 | T24 | Tooling apps and the AI agent | T, E | Third-party app misuse, or prompt injection steering the agent | T1199; OWASP agentic guidance |
 | T25 | HMIS export | I | Veteran data exported without controls, or to the wrong state's HMIS | LINDDUN (data disclosure) |
 

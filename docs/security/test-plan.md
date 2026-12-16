@@ -25,7 +25,7 @@ Where tests run:
 | SR-2 | Cookie flags; 15-minute idle with ±1 h clock jump; one session | Integration | CI | Flags set; session ends at 15 minutes; the old session ends |
 | SR-2, SR-3 | CSRF from a foreign origin; CSP and frame-ancestors headers | Integration | CI | Rejected; headers present on both sites |
 | SR-3 | Veteran or partner identity at the admin portal; staff without a mapping | Integration | CI | Refused, and access_denied is logged |
-| SR-3 | Entra conditional access requires MFA for the VeteranAid staff app | Configuration check | REL | Policy on; test user without MFA is blocked |
+| SR-3 | The Cognito staff user pool requires MFA and has self-sign-up off | Configuration check | REL | MFA required; test user without MFA is blocked |
 | SR-4 | The role-by-endpoint matrix against the permission table | Integration | CI | 0 mismatches |
 | SR-4, SR-11 | Staff admin: partial email or name; the 11th lookup in an hour | Integration | CI | Nothing returned; 429 |
 | SR-5 | The Maryland database user connects to org_virginia | Integration | CI | Connection refused |
@@ -53,7 +53,7 @@ Where tests run:
 | GitHub: visibility, branch protection, rulesets | Private; `main` needs a PR, 1 review and passing checks; no force-push |
 | GitHub: installed apps, deploy keys, webhooks, Actions secrets | Only approved apps; each key, hook and secret has a recorded reason |
 | GitHub: secret scanning, push protection, Dependabot alerts and updates | All on |
-| GitHub, Atlassian, Azure accounts | 2FA on (passkey preferred) |
+| GitHub, Atlassian, AWS accounts (including the AWS root user) | 2FA or MFA on (passkey preferred) |
 | Confluence: space permissions and apps | Named users only once others join; only approved apps |
 | Jira: project access, assignees, status | Private once others join; every SR ticket has an owner; statuses true |
 | One API container per state (after B6) | The Maryland container has no Virginia credentials or mounts (test: inspect environment and mounts) |
