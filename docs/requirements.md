@@ -93,7 +93,7 @@ Priority is MoSCoW for release one (Must, Should, Could, Won't).
 | NFR-22 | Uploads | Documents served inline or without safe headers | 0 (Content-Disposition: attachment and X-Content-Type-Options: nosniff, from a separate origin) | Response header test | Ready |
 | NFR-23 | Uploads | Files reachable before the malware scan passes | 0 | Test with the EICAR test file | Ready |
 | NFR-24 | Chatbot | Names, IDs or document text in model requests | 0 | Redaction test with fake personal data; inspect the outgoing payload | Ready |
-| NFR-25 | Chatbot | Spending | Hard spending limit on | Subscription setting check before each release | Ready |
+| NFR-25 | Chatbot | Spending | Spend limit and Bedrock AI budget on | AWS spend limit and AI budget check before each release | Ready |
 | NFR-26 | Accessibility | Standard | WCAG 2.2 AA | Automated scan plus a manual screen-reader pass on core flows | Ready |
 | NFR-27 | Performance | Page load | p95 ≤ 3 s on a 1.6 Mbps connection | Throttled browser test on core pages | Ready |
 | NFR-28 | Uploads | Size limits | 10 MB per file, 20 files per case | Test at and over each limit | Ready |
