@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="760" viewBox="0 0 1340 760">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="1340" height="760" fill="#ffffff"/>
+<text x="20.0" y="30.3" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#222">DFD L1-D: partner referrals</text>
+<text x="20.0" y="49.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#666">VeteranAid (fictional) · Target (pending review) · v0.1 · 2026-12-16</text>
+<rect x="20" y="180" width="250" height="380" rx="6" fill="none" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="30.0" y="202.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB1 Internet</text>
+<rect x="300" y="200" width="220" height="200" rx="6" fill="none" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="310.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB2 Edge</text>
+<rect x="560" y="60" width="760" height="620" rx="6" fill="none" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="570.0" y="82.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB3 App network</text>
+<rect x="580" y="290" width="720" height="360" rx="6" fill="#f2f7fd" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="590.0" y="312.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB4-MD Maryland</text>
+<path d="M250.0,275.1 L320.0,283.8" fill="none" stroke="#333" stroke-width="1.3" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<path d="M250.0,472.0 L410.0,472.0 L410.0,340.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M410.0,250.0 L410.0,145.0 L600.0,145.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M810.0,144.0 L900.0,143.1" fill="none" stroke="#333" stroke-width="1.3" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<path d="M433.9,340.0 L470.0,408.0 L620.0,408.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M830.0,407.7 L950.0,407.4" fill="none" stroke="#333" stroke-width="1.3" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<rect x="40" y="230" width="210" height="64" rx="2" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="145.0" y="258.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Partner system</text>
+<text x="145.0" y="273.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">(registered to one state)</text>
+<rect x="40" y="440" width="210" height="64" rx="2" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="145.0" y="468.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Staff admin</text>
+<text x="145.0" y="483.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">(admin portal)</text>
+<rect x="320" y="250" width="180" height="90" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="410.0" y="291.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">1.0 Edge gateway</text>
+<text x="410.0" y="306.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">rate limit 60/min/key</text>
+<rect x="600" y="100" width="210" height="90" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="705.0" y="134.7" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">2.0 Auth service</text>
+<text x="705.0" y="149.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">key hash check -&gt;</text>
+<text x="705.0" y="163.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">partner ID, org</text>
+<rect x="900" y="110" width="230" height="64" fill="#f5f5f5" stroke="none"/>
+<path d="M1130,110 L900,110 L900,174 L1130,174" fill="none" stroke="#666666" stroke-width="1.6"/>
+<line x1="944" y1="110" x2="944" y2="174" stroke="#666666" stroke-width="1"/>
+<text x="922.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D1</text>
+<text x="950.0" y="138.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">identity DB</text>
+<text x="950.0" y="153.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">partner key hashes</text>
+<rect x="620" y="360" width="210" height="96" rx="14" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="725.0" y="397.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">5.1 Maryland API</text>
+<text x="725.0" y="412.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">strict schema,</text>
+<text x="725.0" y="426.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">own referrals only</text>
+<rect x="950" y="375" width="250" height="64" fill="#dae8fc" stroke="none"/>
+<path d="M1200,375 L950,375 L950,439 L1200,439" fill="none" stroke="#6c8ebf" stroke-width="1.6"/>
+<line x1="994" y1="375" x2="994" y2="439" stroke="#6c8ebf" stroke-width="1"/>
+<text x="972.0" y="411.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D2</text>
+<text x="1000.0" y="403.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">org_maryland DB</text>
+<text x="1000.0" y="418.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">referrals, intake queue</text>
+<rect x="28.4" y="315.0" width="243.2" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="150.0" y="327.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">referral + API key / status (Confidential)</text>
+<text x="150.0" y="340.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS</text>
+<rect x="261.6" y="457.0" width="226.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="374.8" y="469.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">register partner, revoke key (Internal)</text>
+<text x="374.8" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS + Entra session</text>
+<rect x="363.3" y="130.0" width="226.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="476.5" y="142.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">key check / registration (Confidential)</text>
+<text x="476.5" y="155.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS (internal)</text>
+<rect x="697.0" y="203.0" width="316.0" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="855.0" y="215.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">hash lookup, store hash (key shown once) (Confidential)</text>
+<text x="855.0" y="228.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">SQL as identity user</text>
+<rect x="395.6" y="430.0" width="248.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="520.0" y="442.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">referral, partner ID, org=MD (Confidential)</text>
+<text x="520.0" y="455.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS (internal)</text>
+<rect x="771.2" y="467.0" width="237.6" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="890.0" y="479.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">insert, read own referrals (Confidential)</text>
+<text x="890.0" y="492.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">SQL as maryland user</text>
+<text x="620.0" y="556.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#444">A Virginia partner reaches 5.2 Virginia API only.</text>
+<text x="620.0" y="570.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#444">Partner B asking for partner A&#x27;s referral gets &quot;not found&quot;.</text>
+<rect x="20" y="730" width="22" height="14" rx="3" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="48.0" y="740.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">External entity</text>
+<rect x="150" y="730" width="22" height="14" rx="3" fill="#f5f5f5" stroke="#666666"/>
+<text x="178.0" y="740.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Process (shared)</text>
+<rect x="280" y="730" width="22" height="14" rx="3" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="308.0" y="740.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Maryland</text>
+<rect x="410" y="730" width="22" height="14" rx="3" fill="#d5e8d4" stroke="#82b366"/>
+<text x="438.0" y="740.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Virginia</text>
+<rect x="540" y="730" width="22" height="14" rx="3" fill="#ffffff" stroke="#999999"/>
+<text x="568.0" y="740.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Planned / open</text>
+<line x1="680" y1="737" x2="720" y2="737" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="726.0" y="740.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Trust boundary</text>
+<text x="830.0" y="740.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Store: open-ended box · Label: data (classification) / protocol</text>
+</svg>
