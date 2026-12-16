@@ -8,14 +8,14 @@ Every flow on every DFD page, with its data, classification and protocol. Source
 | --- | --- | --- | --- | --- | --- | --- |
 | L0-F01 | Veteran | 0 | sign-in, case view, uploads, chat | Restricted | HTTPS | both |
 | L0-F02 | Referral partner system | 0 | referrals, status | Confidential | HTTPS + API key | both |
-| L0-F03 | Staff: caseworker, | Microsoft Entra ID | staff sign-in + MFA | - | OIDC | one way |
-| L0-F04 | Microsoft Entra ID | 0 | ID token | Confidential | OIDC | one way |
-| L0-F05 | Staff: caseworker, | 0 | case work, reports, admin | Restricted | HTTPS + Entra session | both |
+| L0-F03 | Staff: caseworker, | Amazon Cognito | staff sign-in + MFA | - | OIDC | one way |
+| L0-F04 | Amazon Cognito | 0 | ID token | Confidential | OIDC | one way |
+| L0-F05 | Staff: caseworker, | 0 | case work, reports, admin | Restricted | HTTPS + Cognito session | both |
 | L0-F06 | Staff: caseworker, | Grant officer (per state) | grant report file (aggregate) | - | outside the system | one way (planned) |
 | L0-F07 | 0 | Security engineer | security log, alerts | Internal | HTTPS, security role only | one way |
-| L0-F08 | 0 | Azure AI Foundry model | redacted chat text / reply | Internal | HTTPS private endpoint | both |
-| L0-F09 | 0 | Email service | fixed-text notice, reset link | Confidential | TLS API | one way |
-| L0-F10 | Email service | Veteran | notice or reset link | Confidential | SMTP over TLS | one way |
+| L0-F08 | 0 | Amazon Bedrock model | redacted chat text / reply | Internal | HTTPS via VPC endpoint | both |
+| L0-F09 | 0 | Amazon SES | fixed-text notice, reset link | Confidential | TLS API | one way |
+| L0-F10 | Amazon SES | Veteran | notice or reset link | Confidential | SMTP over TLS | one way |
 | L0-F11 | 0 | HMIS (per state) | client data entry | Restricted | not designed yet | one way (planned) |
 
 ## L1-A: access and routing by organization
@@ -25,8 +25,8 @@ Every flow on every DFD page, with its data, classification and protocol. Source
 | L1-A-F01 | Veteran | 1.0 Edge gateway | sign-in, requests | Confidential | HTTPS | one way |
 | L1-A-F02 | Staff browser | 1.0 Edge gateway | requests + session | Confidential | HTTPS | one way |
 | L1-A-F03 | Partner system | 1.0 Edge gateway | API key + referral | Confidential | HTTPS | one way |
-| L1-A-F04 | Staff browser | Microsoft Entra ID | sign-in + MFA | - | OIDC | one way |
-| L1-A-F05 | Microsoft Entra ID | 2.0 Auth service | ID token | Confidential | OIDC | one way |
+| L1-A-F04 | Staff browser | Amazon Cognito | sign-in + MFA | - | OIDC | one way |
+| L1-A-F05 | Amazon Cognito | 2.0 Auth service | ID token | Confidential | OIDC | one way |
 | L1-A-F06 | 1.0 Edge gateway | 2.0 Auth service | session check -> user, role, org | Internal | HTTPS (internal) | one way |
 | L1-A-F07 | 2.0 Auth service | D1 identity DB | read/write | Confidential | SQL as identity user | both |
 | L1-A-F08 | 1.0 Edge gateway | 3.0 Website | pages | Public | HTTPS | one way |
@@ -60,8 +60,8 @@ Every flow on every DFD page, with its data, classification and protocol. Source
 | L1-C-F02 | 1.0 Edge gateway | 7.1 Kill switch + daily cap | message + random user ID | Restricted | HTTPS (internal) | one way |
 | L1-C-F03 | 7.1 Kill switch + daily cap | D8 chat counters | count | Internal | local | one way |
 | L1-C-F04 | 7.1 Kill switch + daily cap | 7.2 Input check + redaction | message (if enabled and under cap) | Restricted | in process | one way |
-| L1-C-F05 | 7.2 Input check + redaction | Azure AI Foundry model | redacted text | Internal | HTTPS private endpoint | one way |
-| L1-C-F06 | Azure AI Foundry model | 7.3 Output filter (our code) | model reply | Internal | HTTPS | one way |
+| L1-C-F05 | 7.2 Input check + redaction | Amazon Bedrock model | redacted text | Internal | HTTPS via VPC endpoint | one way |
+| L1-C-F06 | Amazon Bedrock model | 7.3 Output filter (our code) | model reply | Internal | HTTPS | one way |
 | L1-C-F07 | 7.3 Output filter (our code) | 1.0 Edge gateway | reply or fixed handoff text | Internal | HTTPS (internal) | one way |
 | L1-C-F08 | 7.3 Output filter (our code) | 5.1 Maryland API | handoff flag + transcript | Restricted | HTTPS (internal), routed by org | one way |
 | L1-C-F09 | 5.1 Maryland API | D9 MD chat transcripts | transcript | Restricted | SQL as maryland user | one way |
@@ -71,7 +71,7 @@ Every flow on every DFD page, with its data, classification and protocol. Source
 | # | From | To | Data | Classification | Protocol | Direction |
 | --- | --- | --- | --- | --- | --- | --- |
 | L1-D-F01 | Partner system | 1.0 Edge gateway | referral + API key / status | Confidential | HTTPS | both |
-| L1-D-F02 | Staff admin | 1.0 Edge gateway | register partner, revoke key | Internal | HTTPS + Entra session | one way |
+| L1-D-F02 | Staff admin | 1.0 Edge gateway | register partner, revoke key | Internal | HTTPS + Cognito session | one way |
 | L1-D-F03 | 1.0 Edge gateway | 2.0 Auth service | key check / registration | Confidential | HTTPS (internal) | one way |
 | L1-D-F04 | 2.0 Auth service | D1 identity DB | hash lookup, store hash (key shown once) | Confidential | SQL as identity user | both |
 | L1-D-F05 | 1.0 Edge gateway | 5.1 Maryland API | referral, partner ID, org=MD | Confidential | HTTPS (internal) | one way |
@@ -89,8 +89,8 @@ Every flow on every DFD page, with its data, classification and protocol. Source
 | L1-E-F06 | 11.0 Alerting | Security engineer | alert | Internal | email | one way |
 | L1-E-F07 | Security engineer | D10 Security log (shared) | read (security role only, audited) | Internal | HTTPS | one way |
 | L1-E-F08 | 5.1 Maryland API | 9.0 Notification sender | template ID + address | Confidential | HTTPS (internal) | one way |
-| L1-E-F09 | 9.0 Notification sender | Email service | fixed text + address | Confidential | TLS API | one way |
-| L1-E-F10 | Email service | Veteran inbox | notice / reset link | Confidential | SMTP over TLS | one way |
+| L1-E-F09 | 9.0 Notification sender | Amazon SES | fixed text + address | Confidential | TLS API | one way |
+| L1-E-F10 | Amazon SES | Veteran inbox | notice / reset link | Confidential | SMTP over TLS | one way |
 | L1-E-F11 | D2 org_maryland DB | D13 MD backups | daily encrypted backup | Restricted | platform backup | one way |
 | L1-E-F12 | D3 org_virginia DB | D14 VA backups | daily encrypted backup | Restricted | platform backup | one way |
 

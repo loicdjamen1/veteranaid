@@ -51,7 +51,7 @@
 <text x="150.0" y="340.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS</text>
 <rect x="261.6" y="457.0" width="226.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
 <text x="374.8" y="469.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">register partner, revoke key (Internal)</text>
-<text x="374.8" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS + Entra session</text>
+<text x="374.8" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS + Cognito session</text>
 <rect x="363.3" y="130.0" width="226.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
 <text x="476.5" y="142.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">key check / registration (Confidential)</text>
 <text x="476.5" y="155.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS (internal)</text>

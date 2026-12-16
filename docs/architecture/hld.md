@@ -1,9 +1,9 @@
-# VeteranAid high-level design (HLD) v0.1
+# VeteranAid high-level design (HLD) v0.2
 
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-16 |
-| Status | **Draft for review.** Design choices marked *pending ratification* wait for the founder |
+| Status | **Draft for review (v0.2: moved to AWS, 2026-12-16).** Design choices marked *pending ratification* wait for the founder |
 | Author | Enterprise Architect (Claude, skill togaf-enterprise-architect): Phase C (data, applications) and Phase D (technology), light pass |
 | Inputs | `docs/requirements/requirements-backlog.md` (v3.0), `docs/requirements.md` v2.3, `docs/architecture/2026-12-01_requirements-review.md`, `docs/security/` v0.2, `docs/decisions.md`, CLAUDE.md, Jira epics VAID-25 to VAID-36 |
 | Diagrams | `docs/architecture/dfd.drawio` (source: L0 and L1-A to L1-E), images in `docs/architecture/dfd/`, flow catalog in `docs/architecture/dfd/flows.md` |
@@ -28,7 +28,7 @@
 
 Two deployments are described:
 - **Release one build:** Docker Compose, on a developer machine and in CI. Fake data only.
-- **Target production:** Azure, the approved cloud. Fake data only for this course project (NFR-40).
+- **Target production:** AWS, the approved cloud (decision 2026-12-16). Fake data only for this course project (NFR-40).
 
 **Out of scope:**
 - VA system integration;
@@ -84,14 +84,14 @@ Architecture principles added by this design (*pending ratification*):
 
 | Store | Holds | Owner | Classification | Retention | Location (target) |
 | --- | --- | --- | --- | --- | --- |
-| D1 identity DB | Veteran and partner logins (Argon2 hashes), roles, organization, staff mappings, partner key hashes | Founder (identity) | Confidential | Life of the account, plus retention | Postgres, identity server |
-| D2 org_maryland DB | Profiles, eligibility results, cases, claim status, notes, referrals, intake queue, award periods, audit table (D11), chat transcripts (D9) | Maryland program manager | Restricted | FR-23: 3 years after the award period's final financial report; transcripts 30 days | Postgres, Maryland server |
-| D3 org_virginia DB | Same as D2, for Virginia | Virginia program manager | Restricted | Same | Postgres, Virginia server |
-| D4 / D4-VA quarantine | Unscanned uploads | State PM | Restricted | Until scanned (5 minutes target); rejected files deleted | Per-state storage, quarantine container |
-| D5 / D5-VA file store | Clean, re-encoded documents | State PM | Restricted | Same as the case | Per-state storage account, state key |
+| D1 identity DB | Veteran and partner logins (Argon2 hashes), roles, organization, staff mappings, partner key hashes | Founder (identity) | Confidential | Life of the account, plus retention | RDS for PostgreSQL, identity instance |
+| D2 org_maryland DB | Profiles, eligibility results, cases, claim status, notes, referrals, intake queue, award periods, audit table (D11), chat transcripts (D9) | Maryland program manager | Restricted | FR-23: 3 years after the award period's final financial report; transcripts 30 days | RDS for PostgreSQL, Maryland instance |
+| D3 org_virginia DB | Same as D2, for Virginia | Virginia program manager | Restricted | Same | RDS for PostgreSQL, Virginia instance |
+| D4 / D4-VA quarantine | Unscanned uploads | State PM | Restricted | Until scanned (5 minutes target); rejected files deleted | Per-state S3 bucket, `quarantine/` prefix |
+| D5 / D5-VA file store | Clean, re-encoded documents | State PM | Restricted | Same as the case | Per-state S3 bucket, state KMS key |
 | D8 chat counters | Random user ID and message count per day | Security engineer | Internal | 2 days | Chatbot service cache |
-| D10 security log | JSON events: IDs, role, organization, event, reason, request data. **No veteran data** | Security engineer | Internal | 12 months | Log workspace (shared; AP-02, FR-33) |
-| D13 / D14 backups | Encrypted copies of D2 and D3 and the file stores | State PM | Restricted | Platform backup retention (35 days proposed) | Per-state backup vault, state key |
+| D10 security log | JSON events: IDs, role, organization, event, reason, request data. **No veteran data** | Security engineer | Internal | 12 months | CloudWatch Logs log group (shared; AP-02, FR-33) |
+| D13 / D14 backups | Encrypted copies of D2 and D3 and the file stores | State PM | Restricted | Platform backup retention (35 days proposed) | Per-state AWS Backup vault, state KMS key |
 
 **Open:**
 - the SSN question (C34). The design assumes **no SSN is stored**;
@@ -133,9 +133,9 @@ There are 62 flows across 6 DFD pages, each with its data, classification and pr
 | # | Component | Responsibility | Holds credentials for | Serves |
 | --- | --- | --- | --- | --- |
 | 1.0 | Edge gateway | TLS, WAF and rate limits, routing by organization (asks 2.0, then forwards to 5.1 or 5.2) | None (TLS certificate only) | Both states (stateless, AP-02) |
-| 2.0 | Auth service | Veteran and partner sign-in, sessions, lockout, staff mapping from Entra ID, issues short-lived internal tokens signed with its private key | D1 only; the token-signing private key | Both states (identity only) |
+| 2.0 | Auth service | Veteran and partner sign-in, sessions, lockout, staff mapping from Amazon Cognito, issues short-lived internal tokens signed with its private key | D1 only; the token-signing private key | Both states (identity only) |
 | 3.0 | Website | Static veteran pages | None | Public |
-| 4.0 | Admin portal | Static staff pages; separate host and port; Entra sign-in | None | Staff |
+| 4.0 | Admin portal | Static staff pages; separate host and port; Cognito sign-in | None | Staff |
 | 5.1 | Maryland API | All Maryland record logic; SR-1 checks; deny by default; uploads; reports; retention job | D2 (Maryland user), Maryland storage, Maryland key; the auth public key | **Maryland only** |
 | 5.2 | Virginia API | Same image as 5.1, Virginia configuration | D3, Virginia storage and key | **Virginia only** |
 | 5.3 | File cleaner | Re-encodes images, strips metadata, flattens or rejects PDFs. Runs inside 5.1 and 5.2 | Its state's storage | One state |
@@ -159,14 +159,14 @@ A routing bug alone can't expose the other state, because the state API holds ne
 | --- | --- | --- | --- | --- | --- | --- |
 | I-01 | Browser | Edge | All web traffic | HTTPS (TLS 1.2+) | Session cookie (HttpOnly, Secure, SameSite) | WAF and per-IP limits |
 | I-02 | Partner system | Edge, `/partner/v1` | Referrals, status | HTTPS | API key (hash in D1) | 60 per minute per key (NFR-32) |
-| I-03 | Staff browser | Entra ID, then 2.0 | Sign-in, ID token | OIDC | Entra plus MFA (conditional access) | Entra |
+| I-03 | Staff browser | Amazon Cognito (staff user pool), then 2.0 | Sign-in, ID token | OIDC | Cognito, with MFA required | Cognito |
 | I-04 | Edge | 2.0 | Session check, then token | HTTPS (internal) | Network policy, internal only | - |
 | I-05 | Edge | 5.1 or 5.2 | Request plus signed token | HTTPS (internal) | Token signature, plus an organization match | - |
 | I-06 | 5.x | Own DB | Records | Postgres over TLS | That state's DB user | - |
 | I-07 | 5.x | 6.0 | File bytes | clamd stream (internal network) | Network policy | - |
 | I-08 | 5.x | 9.0 | Template ID, address | HTTPS (internal) | Service identity | - |
-| I-09 | 9.0 | Email service | Fixed text, address | TLS API | Service key (secret store) | - |
-| I-10 | 7.0 | AI model | Redacted text | HTTPS, private endpoint | Managed identity or key (secret store) | 20 messages per veteran per day |
+| I-09 | 9.0 | Amazon SES | Fixed text, address | TLS API | IAM task role | - |
+| I-10 | 7.0 | Amazon Bedrock | Redacted text | HTTPS via VPC interface endpoint | IAM task role (no API key in AWS) | 20 messages per veteran per day |
 | I-11 | 7.0 | 5.x via the edge | Handoff flag, transcript | HTTPS (internal) | The veteran's token | - |
 | I-12 | All | 10.0 | JSON events | stdout | - | - |
 
@@ -183,8 +183,8 @@ A routing bug alone can't expose the other state, because the state API holds ne
 | `api-maryland` | FastAPI (shared image, `ORG=maryland`) | internal | **Maryland DB user only**, auth public key | `uploads-md`, `quarantine-md` |
 | `api-virginia` | FastAPI (`ORG=virginia`) | internal | **Virginia DB user only**, auth public key | `uploads-va`, `quarantine-va` |
 | `files-maryland`, `files-virginia` | Download origins (separate ports, standing in for separate domains) | public via edge | Link-signing key per state | Read-only own store |
-| `chat` | FastAPI | internal, plus outbound to Azure | AI key, `CHATBOT_ENABLED`, cap of 20 | - |
-| `notify` | Small sender; a local mail catcher in development | internal | Email key (none locally) | - |
+| `chat` | FastAPI | internal, plus outbound to Bedrock | Temporary AWS credentials from IAM Identity Center sign-in (never long-lived access keys), `BEDROCK_MODEL_ID`, `CHATBOT_ENABLED`, cap of 20 | - |
+| `notify` | Small sender; a local mail catcher in development | internal | None locally (Amazon SES through an IAM role in AWS) | - |
 | `web`, `admin` | Static files | public via edge (separate ports) | - | - |
 | `clamav` | ClamAV daemon | internal | - | Signatures only |
 | `db` | Postgres with the three databases and three users | internal | Superuser for init only | `pgdata` |
@@ -193,44 +193,52 @@ This replaces today's single `api` service and single `uploads` volume, which ch
 
 **Changes needed in repo files** (Claude Code, after ratification): `docker-compose.yml`, `.env.example` (split the secrets per state and set the chat cap to 20), and CLAUDE.md (stack and rule 4).
 
-### 7.2 Target production on Azure (*pending ratification*; cost depends on AS-57)
+### 7.2 Target production on AWS (*pending ratification*; cost depends on AS-57)
+
+**Region and accounts (HD-6):**
+- Region: **us-east-1 (N. Virginia)**. It's close to both states and has the widest Bedrock model choice.
+- Accounts: **AWS Organizations** with a management account (billing, budgets and spend controls only) and one workload account for release one.
+- Reason for the separate management account: an AI budget can block new Bedrock usage in linked accounts only from a management account.
+- Per-state workload accounts would be the strongest separation. They're recorded as a later step, because they add networking and cost.
 
 | Need | Choice | Why it fits | Alternatives | Risk |
 | --- | --- | --- | --- | --- |
-| Run containers | Azure Container Apps, one environment, separate apps per component and per state | Runs the same images as Compose; scales to zero; managed identities; internal ingress | AKS (too much to operate); App Service | A shared environment, so network rules must keep the state apps apart |
-| Databases | Azure Database for PostgreSQL Flexible Server: **one server per state, plus one for identity** | Separate servers give separate admins, keys, backups and restores (SR-13); built-in point-in-time restore | One server with three databases (cheaper, weaker separation) | Three servers cost more; confirm against AS-57 |
-| Files | Azure Blob Storage: **one storage account per state**, each with quarantine and clean containers; short-lived SAS links for download | The account domain is naturally a separate origin; per-account keys | Azure Files (no signed links) | SAS lifetime must stay short (5 minutes) |
-| Malware scan | ClamAV container (as in Compose) | Same as the tested build; low cost | Microsoft Defender for Storage malware scanning (managed, priced per volume) | Signature updates must be monitored |
-| Keys and secrets | Azure Key Vault: one per state, plus one shared; managed identities; customer-managed keys for databases and storage per state | Per-state keys make the backup and restore boundary real | Platform-managed keys | Key rotation process needed |
-| Edge | Azure Front Door with WAF (the Premium tier is needed for managed rule sets) | TLS, WAF, rate limits in front of every public host | Application Gateway WAF v2 | A significant fixed monthly cost; decide with AS-57 |
-| Staff identity | Microsoft Entra ID, with conditional access requiring MFA (agreed 2026-12-01) | Already decided | - | Founder's own account also needs a passkey (B1) |
-| AI | Azure AI Foundry deployment, private endpoint, spending limit on (agreed); Azure AI Content Safety Prompt Shields as an extra input check | Inside the approved cloud | - | The filter is an extra layer, not the control (firm rule 1) |
-| Email | Azure Communication Services Email | Inside the approved cloud; sends fixed text | A third-party email API | Neutral sender domain needed (FR-16) |
-| Logs and alerts | Log Analytics workspace (D10), Azure Monitor alert rules for D01 to D12; security engineer role only | Native, low effort | Microsoft Sentinel (more capability, more cost) | Retention set to 12 months (NFR-33) |
-| Build and deploy | GitHub Actions to Azure Container Registry, then Container Apps, using OIDC federation (no stored cloud secrets) | No long-lived deploy keys (SR-16) | - | Needs B1 and B2 first |
+| Run containers | Amazon ECS on AWS Fargate: one cluster, a separate service and task role per component and per state | Runs the same images as Compose; no servers to patch. **Each task role grants access only to its own state's database secret, KMS key and bucket** | Amazon EKS (too much to operate); AWS App Runner | IAM policies must keep the state roles apart; the X-ORG test plus a policy check enforce it |
+| Databases | Amazon RDS for PostgreSQL: **one instance per state, plus one for identity** | Separate instances give separate admins, KMS keys, backups and restores (SR-13); automated backups with point-in-time restore | One instance with three databases (cheaper, weaker separation) | Three instances cost more; confirm against AS-57 |
+| Files | Amazon S3: **one bucket per state**, with `quarantine/` and `clean/` prefixes; Block Public Access on; SSE-KMS with the state key; short-lived presigned URLs for download | The S3 bucket domain is naturally a separate origin; bucket policies tie each bucket to one state's task role | Amazon EFS (no signed links) | Presigned URL lifetime must stay short (5 minutes) |
+| Malware scan | ClamAV container (as in Compose) | Same as the tested build; low cost | Amazon GuardDuty Malware Protection for S3 (managed, priced per GB scanned) | Signature updates must be monitored |
+| Keys and secrets | AWS KMS: **one customer-managed key per state**, plus one shared; AWS Secrets Manager for database passwords and signing keys; ECS task roles (no access keys) | Per-state keys make the backup and restore boundary real | AWS-managed keys | Key policies and rotation need a written process |
+| Edge | Application Load Balancer with AWS WAF (managed rule groups and rate-based rules); TLS certificates from AWS Certificate Manager | TLS, WAF and rate limits in front of every public host | Amazon CloudFront in front of the ALB | The ALB and WAF have fixed monthly costs; decide with AS-57 |
+| Staff identity | Amazon Cognito: a **staff user pool** with MFA required and self-sign-up off; one pool per state is an option | One vendor; a leaver is disabled in one place (FR-19, FR-20) | Microsoft Entra ID (not chosen, 2026-12-16) | The founder's AWS root user also needs MFA (B1) |
+| AI | Amazon Bedrock, called through a VPC interface endpoint with the chatbot's task role. Amazon Bedrock Guardrails (prompt-attack and sensitive-information filters) as an extra layer | Bedrock doesn't store or log prompts and completions and doesn't use them for training | - | Guardrails are an extra layer, not the control (firm rule 1); our filter and cap stay |
+| Email | Amazon SES, with a verified neutral sending domain | Inside the approved cloud; fixed text only | A third-party email API | SES starts in sandbox mode; leaving it needs an AWS request |
+| Logs and alerts | Amazon CloudWatch Logs (D10, 12-month retention, KMS-encrypted), metric filters and alarms for D01 to D12; AWS CloudTrail for AWS API activity; security engineer role only | Native, low effort | Amazon Security Lake or a SIEM (more capability, more cost) | Retention set to 365 days (NFR-33) |
+| Backups | AWS Backup: **one vault per state**, encrypted with that state's KMS key; RDS point-in-time restore | Per-state restore boundary (SR-13, NFR-39) | RDS snapshots only | The restore drill must run per state |
+| Build and deploy | GitHub Actions to Amazon ECR, then ECS, using GitHub OIDC with an IAM role (no stored AWS keys) | No long-lived deploy keys (SR-16) | - | Needs B1 and B2 first |
+| Spend controls | An AWS spend limit on the workload account, an AWS AI budget that **blocks new Bedrock usage** at its cap (set from the management account), AWS Budgets alerts at 50%, 80% and 100%, and the 20-message cap in our code | Replaces Azure's credit-subscription spending limit; keeps project rule 4's "spending limit on" true | Budget alerts only (they don't stop spending) | Billing data can lag, so the in-code cap is the first line |
 
-**Environments:** local (Compose), test (Azure), production (Azure). **Fake data in all three** (NFR-40).
+**Environments:** local (Compose), test (AWS), production (AWS). **Fake data in all three** (NFR-40).
 
 ## 8. Security architecture
 
 | Area | Design |
 | --- | --- |
 | Trust boundaries | TB1 Internet · TB2 Edge · TB3 App network (private) · TB4-MD and TB4-VA (per state; nothing crosses) · TB5 AI platform |
-| Identity | Veterans and partners: 2.0 auth service (Argon2, lockout, one session). Staff: Entra ID with MFA. Internal: short-lived tokens signed by 2.0 and checked by each state API (AP-03) |
+| Identity | Veterans and partners: 2.0 auth service (Argon2, lockout, one session). Staff: Amazon Cognito staff user pool with MFA required. Internal: short-lived tokens signed by 2.0 and checked by each state API (AP-03) |
 | Authorization | Deny by default in each state API: permission table by role and action; assignment check for records (SR-1, SR-4) |
 | Separation | Per-state process, database user, key, storage, download origin and backup (SR-5, SR-13) |
-| Secrets | `.env` locally (git-ignored, gitleaks); Key Vault plus managed identities in Azure. No secret reaches a browser or a log |
+| Secrets | `.env` locally (git-ignored, gitleaks); AWS Secrets Manager, KMS and IAM task roles in AWS. No secret reaches a browser or a log |
 | Uploads | Quarantine, scan, clean, store, download from a separate origin as an attachment with nosniff (SR-1) |
 | AI | No case data; redaction and an injection screen before the model; output filter after it; cap of 20; kill switch (SR-6, SR-15) |
 | Logging and audit | JSON events to D10 (no veteran data, security engineer only); per-state audit tables for record views (D11, D12); alerts D01 to D12 (SR-8, SR-12, SR-15) |
 | Delivery | Private repo, protected `main`, CI scans, SBOM, OIDC deploys (SR-16; must-fix B1 and B2) |
-| Framework mapping | NIST CSF 2.0 (PR.AA, PR.DS, PR.PS, DE.CM, DE.AE, RS.MA, GV.SC); OWASP ASVS L2; OWASP API Top 10; OWASP LLM Top 10; NIST AI RMF |
+| Framework mapping | NIST CSF 2.0 (PR.AA, PR.DS, PR.PS, DE.CM, DE.AE, RS.MA, GV.SC); OWASP ASVS L2; OWASP API Top 10; OWASP LLM Top 10; NIST AI RMF; AWS Foundational Security Best Practices and the CIS AWS Foundations Benchmark for the account setup |
 
 ## 9. NFR mapping (main NFRs)
 
 | NFR | Design element | Test |
 | --- | --- | --- |
-| NFR-01 availability 99.5% | Container Apps with at least 1 replica per public app; managed Postgres | Uptime checks (Azure Monitor) |
+| NFR-01 availability 99.5% | ECS services with at least 2 tasks per public app across 2 Availability Zones; RDS | CloudWatch Synthetics canaries |
 | NFR-02/03 RPO 24 h, RTO 8 h | Postgres point-in-time restore; storage versioning; per-state restore runbook | Quarterly drill per state, then X-ORG |
 | NFR-04 / NFR-41 capacity, p95 ≤ 1 s at 50 users | Stateless apps; connection pooling per state API | Load test in CI on Compose |
 | NFR-05/06 no cross-org or cross-veteran reads | AP-01, AP-03, per-state DB users | X-ORG and X-VET across the interface catalog |
@@ -274,8 +282,9 @@ Separation foundations come first.
 | HD-1 | One API process per state, behind a router (B6) | Agree | Removes the single process holding both states' credentials (R19) |
 | HD-2 | Shared stateless services allowed (AP-02): edge, scanner, notification sender, chatbot | Agree, after the security engineer reviews | Duplicating them adds cost, not safety, because they store nothing |
 | HD-3 | Internal signed tokens with a 5-minute life, checked by each state API (AP-03) | Agree | A second barrier behind the router |
-| HD-4 | Azure product choices in 7.2 | Agree, apart from the edge and the number of database servers, which wait for AS-57 | Fit and cost |
+| HD-4 | AWS product choices in 7.2 | Agree, apart from the edge and the number of database servers, which wait for AS-57 | Fit and cost |
 | HD-5 | Chat transcripts stored per state through the state API (D9), not in the chatbot | Agree | Keeps Restricted text inside its state, and the chatbot without credentials |
+| HD-6 | Region us-east-1; AWS Organizations with a management account and one workload account; per-state accounts later | Agree | Needed for the Bedrock budget block; per-state accounts add cost now |
 
 **Assumptions:**
 - No SSN is stored (C34, open).
@@ -286,7 +295,7 @@ Separation foundations come first.
 1. The monthly hosting budget (AS-57) decides the edge tier and whether there are three database servers or one.
 2. SSN: confirm none.
 3. HMIS: each state's system and the method (manual entry or export).
-4. Whether the founder wants a pen test before the first Azure deploy.
+4. Whether the founder wants a pen test before the first AWS deploy.
 
 **Risks this design reduces:**
 - R01 and R19 (cross-state exposure): AP-01, AP-03.

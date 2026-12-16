@@ -4,7 +4,7 @@
 <text x="20.0" y="30.3" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#222">DFD L0: context</text>
 <text x="20.0" y="49.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#666">VeteranAid (fictional) · Target (pending review) · v0.1 · 2026-12-16</text>
 <rect x="400" y="210" width="440" height="250" rx="6" fill="none" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
-<text x="410.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB3 VeteranAid approved cloud (Azure)</text>
+<text x="410.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB3 VeteranAid approved cloud (AWS)</text>
 <rect x="400" y="530" width="280" height="130" rx="6" fill="none" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
 <text x="410.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB5 AI platform</text>
 <path d="M226.0,174.0 L440.0,264.2" fill="none" stroke="#333" stroke-width="1.3" marker-start="url(#ar)" marker-end="url(#ar)"/>
@@ -31,8 +31,8 @@
 <text x="150.0" y="358.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Referral partner system</text>
 <text x="150.0" y="373.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">(one state each)</text>
 <rect x="40" y="560" width="220" height="64" rx="2" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
-<text x="150.0" y="588.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Email service</text>
-<text x="150.0" y="603.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">(in approved cloud)</text>
+<text x="150.0" y="588.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Amazon SES</text>
+<text x="150.0" y="603.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">(email, in AWS)</text>
 <rect x="960" y="110" width="240" height="64" rx="2" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
 <text x="1080.0" y="138.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Staff: caseworker,</text>
 <text x="1080.0" y="153.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">program manager, staff admin</text>
@@ -43,11 +43,12 @@
 <text x="1080.0" y="388.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Security engineer</text>
 <text x="1080.0" y="403.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">(role)</text>
 <rect x="500" y="80" width="240" height="64" rx="2" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
-<text x="620.0" y="108.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Microsoft Entra ID</text>
-<text x="620.0" y="123.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">staff identity + MFA</text>
+<text x="620.0" y="108.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Amazon Cognito</text>
+<text x="620.0" y="123.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">staff user pool, MFA required</text>
 <rect x="420" y="570" width="240" height="64" rx="2" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6"/>
-<text x="540.0" y="598.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Azure AI Foundry model</text>
-<text x="540.0" y="613.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">private endpoint, no training</text>
+<text x="540.0" y="591.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Amazon Bedrock model</text>
+<text x="540.0" y="606.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">VPC endpoint; no prompt</text>
+<text x="540.0" y="620.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">storage or training</text>
 <rect x="740" y="570" width="200" height="64" rx="2" fill="#ffffff" stroke="#999999" stroke-width="1.6" stroke-dasharray="6 4"/>
 <text x="840.0" y="598.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">HMIS (per state)</text>
 <text x="840.0" y="613.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">OPEN: C35</text>
@@ -65,7 +66,7 @@
 <text x="620.0" y="194.6" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">OIDC</text>
 <rect x="789.6" y="194.0" width="220.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
 <text x="900.0" y="206.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">case work, reports, admin (Restricted)</text>
-<text x="900.0" y="219.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS + Entra session</text>
+<text x="900.0" y="219.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS + Cognito session</text>
 <rect x="1013.8" y="187.0" width="170.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
 <text x="1099.0" y="199.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">grant report file (aggregate)</text>
 <text x="1099.0" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">outside the system</text>
@@ -74,7 +75,7 @@
 <text x="908.3" y="344.3" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS, security role only</text>
 <rect x="465.1" y="480.0" width="215.2" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
 <text x="572.7" y="492.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">redacted chat text / reply (Internal)</text>
-<text x="572.7" y="505.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS private endpoint</text>
+<text x="572.7" y="505.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS via VPC endpoint</text>
 <rect x="173.9" y="496.0" width="254.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
 <text x="301.1" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">fixed-text notice, reset link (Confidential)</text>
 <text x="301.1" y="521.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">TLS API</text>
