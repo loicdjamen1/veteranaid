@@ -118,7 +118,7 @@ def to_svg(p):
          '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>',
          f'<rect width="{p.w}" height="{p.h}" fill="#ffffff"/>']
     o.append(svg_text(20, 24, p.title, 18, 'start', True))
-    o.append(svg_text(20, 46, f"VeteranAid (fictional) · {p.status} · v0.1 · 2026-12-16", 11, 'start', color='#666'))
+    o.append(svg_text(20, 46, f"VeteranAid (fictional) · {p.status} · v0.2 · 2026-12-16", 11, 'start', color='#666'))
     for b in p.bounds:
         fill = {'tb': 'none', 'md': '#f2f7fd', 'va': '#f2f9f1', 'box': '#fafafa'}[b['kind']]
         stroke = '#888888' if b['kind'] == 'box' else RED
@@ -178,7 +178,7 @@ def to_drawio_diagram(p):
     k = 0
     def cid():
         nonlocal k; k += 1; return f'{p.pid}-{k}'
-    cells.append(f'<mxCell id="{cid()}" value="{x("<b>" + p.title + "</b><br>VeteranAid (fictional) · " + p.status + " · v0.1 · 2026-12-16")}" style="text;html=1;align=left;verticalAlign=top;fontSize=14;" vertex="1" parent="1"><mxGeometry x="20" y="6" width="900" height="44" as="geometry"/></mxCell>')
+    cells.append(f'<mxCell id="{cid()}" value="{x("<b>" + p.title + "</b><br>VeteranAid (fictional) · " + p.status + " · v0.2 · 2026-12-16")}" style="text;html=1;align=left;verticalAlign=top;fontSize=14;" vertex="1" parent="1"><mxGeometry x="20" y="6" width="900" height="44" as="geometry"/></mxCell>')
     for b in p.bounds:
         fill = {'tb': 'none', 'md': '#f2f7fd', 'va': '#f2f9f1', 'box': '#fafafa'}[b['kind']]
         stroke = '#888888' if b['kind'] == 'box' else RED

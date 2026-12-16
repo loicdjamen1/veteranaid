@@ -5,7 +5,7 @@
 | Date | 2026-12-16 |
 | Status | **Draft for review (v0.2: moved to AWS, 2026-12-16).** Design choices marked *pending ratification* wait for the founder |
 | Author | Enterprise Architect (Claude, skill togaf-enterprise-architect): Phase C (data, applications) and Phase D (technology), light pass |
-| Inputs | `docs/requirements/requirements-backlog.md` (v3.0), `docs/requirements.md` v2.3, `docs/architecture/2026-12-01_requirements-review.md`, `docs/security/` v0.2, `docs/decisions.md`, CLAUDE.md, Jira epics VAID-25 to VAID-36 |
+| Inputs | Decision 2026-12-16 (AWS, Amazon Cognito for staff, Amazon Bedrock; PR #8), `docs/requirements/requirements-backlog.md` (v3.0, AWS edits in PR #8), `docs/requirements.md` v2.3, `docs/architecture/2026-12-01_requirements-review.md`, `docs/security/` v0.2, `docs/decisions.md`, CLAUDE.md, Jira epics VAID-25 to VAID-36 |
 | Diagrams | `docs/architecture/dfd.drawio` (source: L0 and L1-A to L1-E), images in `docs/architecture/dfd/`, flow catalog in `docs/architecture/dfd/flows.md` |
 | Next reviewer | AI Security Engineer (skill veteranaid-secure-design), in a fresh session: threat model v0.2 on these DFDs |
 | Data | Fictional |
