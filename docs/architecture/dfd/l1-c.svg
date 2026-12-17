@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="840" viewBox="0 0 1420 840">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="1420" height="840" fill="#ffffff"/>
+<text x="20.0" y="30.3" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#222">DFD L1-C: chatbot (general help only, release one)</text>
+<text x="20.0" y="49.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#666">VeteranAid (fictional) · Target (pending review) · v0.2 · 2026-12-16</text>
+<rect x="20" y="200" width="240" height="200" rx="6" fill="none" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="30.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB1 Internet</text>
+<rect x="290" y="200" width="220" height="180" rx="6" fill="none" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="300.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB2 Edge</text>
+<rect x="560" y="90" width="570" height="410" rx="6" fill="#fafafa" stroke="#888888" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="570.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#555">7.0 Chatbot service: no database credentials, no case data</text>
+<rect x="1170" y="220" width="230" height="200" rx="6" fill="none" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="1180.0" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB5 AI platform</text>
+<rect x="560" y="590" width="560" height="180" rx="6" fill="#f2f7fd" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="570.0" y="612.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB4-MD Maryland</text>
+<rect x="1160" y="590" width="230" height="180" rx="6" fill="#f2f9f1" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="1170.0" y="612.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB4-VA Virginia</text>
+<text x="1170.0" y="626.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">same: own API</text>
+<text x="1170.0" y="640.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">and transcripts</text>
+<path d="M240.0,291.2 L310.0,290.7" fill="none" stroke="#333" stroke-width="1.3" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<path d="M407.1,250.0 L420.0,178.0 L590.0,178.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M820.0,178.0 L920.0,178.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M705.0,216.0 L705.0,290.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M820.0,323.7 L850.0,320.0 L850.0,245.0 L1150.0,245.0 L1150.0,300.0 L1185.0,305.2" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1185.0,326.2 L1110.0,330.9" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M960.0,386.0 L960.0,386.0 L960.0,450.0 L430.0,450.0 L407.5,330.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1040.0,386.0 L1040.0,386.0 L1040.0,540.0 L690.0,540.0 L690.0,640.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M790.0,675.0 L860.0,675.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="40" y="260" width="200" height="64" rx="2" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="140.0" y="288.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Veteran</text>
+<text x="140.0" y="303.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">(signed in)</text>
+<rect x="310" y="250" width="180" height="80" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="400.0" y="294.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">1.0 Edge gateway</text>
+<rect x="590" y="140" width="230" height="76" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="705.0" y="174.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">7.1 Kill switch + daily cap</text>
+<text x="705.0" y="189.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">CHATBOT_ENABLED, 20 a day</text>
+<rect x="920" y="150" width="200" height="56" fill="#f5f5f5" stroke="none"/>
+<path d="M1120,150 L920,150 L920,206 L1120,206" fill="none" stroke="#666666" stroke-width="1.6"/>
+<line x1="964" y1="150" x2="964" y2="206" stroke="#666666" stroke-width="1"/>
+<text x="942.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D8</text>
+<text x="970.0" y="174.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">chat counters</text>
+<text x="970.0" y="189.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">random user ID + count</text>
+<rect x="590" y="290" width="230" height="96" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="705.0" y="327.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">7.2 Input check + redaction</text>
+<text x="705.0" y="342.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">names, emails, IDs removed;</text>
+<text x="705.0" y="356.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">injection screen</text>
+<rect x="880" y="290" width="230" height="96" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="995.0" y="327.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">7.3 Output filter (our code)</text>
+<text x="995.0" y="342.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">blocks eligibility, legal and</text>
+<text x="995.0" y="356.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">promise language -&gt; handoff</text>
+<rect x="1185" y="280" width="200" height="80" rx="2" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6"/>
+<text x="1285.0" y="309.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Amazon Bedrock model</text>
+<text x="1285.0" y="324.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">VPC endpoint; no prompt</text>
+<text x="1285.0" y="338.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">storage or training</text>
+<rect x="590" y="640" width="200" height="70" rx="14" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="690.0" y="679.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">5.1 Maryland API</text>
+<rect x="860" y="645" width="240" height="60" fill="#dae8fc" stroke="none"/>
+<path d="M1100,645 L860,645 L860,705 L1100,705" fill="none" stroke="#6c8ebf" stroke-width="1.6"/>
+<line x1="904" y1="645" x2="904" y2="705" stroke="#6c8ebf" stroke-width="1"/>
+<text x="882.0" y="679.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D9</text>
+<text x="910.0" y="671.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">MD chat transcripts</text>
+<text x="910.0" y="686.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">30 days, security engineer only</text>
+<rect x="53.6" y="335.0" width="192.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="150.0" y="347.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">chat message / reply (Restricted)</text>
+<text x="150.0" y="360.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS</text>
+<rect x="349.8" y="163.0" width="215.2" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="457.4" y="175.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">message + random user ID (Restricted)</text>
+<text x="457.4" y="188.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS (internal)</text>
+<rect x="821.2" y="163.0" width="97.6" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="870.0" y="175.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">count (Internal)</text>
+<text x="870.0" y="188.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">local</text>
+<rect x="569.4" y="238.0" width="271.2" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="705.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">message (if enabled and under cap) (Restricted)</text>
+<text x="705.0" y="263.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">in process</text>
+<rect x="928.8" y="230.0" width="142.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1000.0" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">redacted text (Internal)</text>
+<text x="1000.0" y="255.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS via VPC endpoint</text>
+<rect x="1094.4" y="377.0" width="131.2" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1160.0" y="389.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">model reply (Internal)</text>
+<text x="1160.0" y="402.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS</text>
+<rect x="584.6" y="435.0" width="220.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="695.0" y="447.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">reply or fixed handoff text (Internal)</text>
+<text x="695.0" y="460.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS (internal)</text>
+<rect x="754.6" y="525.0" width="220.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="865.0" y="537.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">handoff flag + transcript (Restricted)</text>
+<text x="865.0" y="550.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS (internal), routed by org</text>
+<rect x="781.6" y="720.0" width="136.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="850.0" y="732.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">transcript (Restricted)</text>
+<text x="850.0" y="745.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">SQL as maryland user</text>
+<rect x="20" y="810" width="22" height="14" rx="3" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="48.0" y="820.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">External entity</text>
+<rect x="150" y="810" width="22" height="14" rx="3" fill="#f5f5f5" stroke="#666666"/>
+<text x="178.0" y="820.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Process (shared)</text>
+<rect x="280" y="810" width="22" height="14" rx="3" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="308.0" y="820.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Maryland</text>
+<rect x="410" y="810" width="22" height="14" rx="3" fill="#d5e8d4" stroke="#82b366"/>
+<text x="438.0" y="820.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Virginia</text>
+<rect x="540" y="810" width="22" height="14" rx="3" fill="#ffffff" stroke="#999999"/>
+<text x="568.0" y="820.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Planned / open</text>
+<line x1="680" y1="817" x2="720" y2="817" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="726.0" y="820.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Trust boundary</text>
+<text x="830.0" y="820.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Store: open-ended box · Label: data (classification) / protocol</text>
+</svg>

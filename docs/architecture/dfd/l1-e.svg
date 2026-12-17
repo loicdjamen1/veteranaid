@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="940" viewBox="0 0 1460 940">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="1460" height="940" fill="#ffffff"/>
+<text x="20.0" y="30.3" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#222">DFD L1-E: logging, audit, alerting, notifications, backups</text>
+<text x="20.0" y="49.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#666">VeteranAid (fictional) · Target (pending review) · v0.2 · 2026-12-16</text>
+<rect x="30" y="60" width="290" height="820" rx="6" fill="none" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="40.0" y="82.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB3 App network: event sources</text>
+<path d="M280.0,132.0 L360.0,132.0 L360.0,410.0 L420.0,410.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M280.0,292.0 L360.0,292.0 L360.0,410.0 L420.0,410.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M280.0,452.0 L360.0,452.0 L360.0,410.0 L420.0,410.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M280.0,612.0 L360.0,612.0 L360.0,410.0 L420.0,410.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M280.0,772.0 L360.0,772.0 L360.0,410.0 L420.0,410.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M280.0,282.2 L420.0,269.8" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M280.0,481.9 L420.0,520.1" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M640.0,410.0 L720.0,410.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M980.0,410.0 L1050.0,410.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1230.0,410.8 L1270.0,411.2" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1355.0,444.0 L1355.0,500.0 L850.0,500.0 L850.0,450.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M211.3,260.0 L250.0,230.0 L390.0,230.0 L390.0,155.0 L720.0,155.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M970.0,153.7 L1040.0,152.9" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1210.0,152.0 L1275.0,152.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M640.0,728.0 L760.0,728.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M640.0,828.0 L760.0,828.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="60" y="100" width="220" height="64" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="170.0" y="136.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">2.0 Auth service</text>
+<rect x="60" y="260" width="220" height="64" rx="14" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="170.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">5.1 Maryland API</text>
+<rect x="60" y="420" width="220" height="64" rx="14" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6"/>
+<text x="170.0" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">5.2 Virginia API</text>
+<rect x="60" y="580" width="220" height="64" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="170.0" y="616.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">7.0 Chatbot service</text>
+<rect x="60" y="740" width="220" height="64" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="170.0" y="776.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">1.0 Edge gateway + 6.0 scanner</text>
+<rect x="420" y="230" width="220" height="60" fill="#dae8fc" stroke="none"/>
+<path d="M640,230 L420,230 L420,290 L640,290" fill="none" stroke="#6c8ebf" stroke-width="1.6"/>
+<line x1="464" y1="230" x2="464" y2="290" stroke="#6c8ebf" stroke-width="1"/>
+<text x="442.0" y="264.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D11</text>
+<text x="470.0" y="256.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">MD audit table</text>
+<text x="470.0" y="271.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">(in org_maryland)</text>
+<rect x="420" y="520" width="220" height="60" fill="#d5e8d4" stroke="none"/>
+<path d="M640,520 L420,520 L420,580 L640,580" fill="none" stroke="#82b366" stroke-width="1.6"/>
+<line x1="464" y1="520" x2="464" y2="580" stroke="#82b366" stroke-width="1"/>
+<text x="442.0" y="554.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D12</text>
+<text x="470.0" y="546.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">VA audit table</text>
+<text x="470.0" y="561.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">(in org_virginia)</text>
+<rect x="420" y="370" width="220" height="80" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="530.0" y="406.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">10.0 Log collector</text>
+<text x="530.0" y="421.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">JSON lines, sanitized</text>
+<rect x="720" y="370" width="260" height="80" fill="#f5f5f5" stroke="none"/>
+<path d="M980,370 L720,370 L720,450 L980,450" fill="none" stroke="#666666" stroke-width="1.6"/>
+<line x1="764" y1="370" x2="764" y2="450" stroke="#666666" stroke-width="1"/>
+<text x="742.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D10</text>
+<text x="770.0" y="399.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">Security log (shared)</text>
+<text x="770.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">IDs, roles, org, reason only</text>
+<text x="770.0" y="428.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">12 months</text>
+<rect x="1050" y="370" width="180" height="80" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="1140.0" y="406.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">11.0 Alerting</text>
+<text x="1140.0" y="421.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">rules D01 to D12</text>
+<rect x="1270" y="380" width="170" height="64" rx="2" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="1355.0" y="416.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Security engineer</text>
+<rect x="720" y="110" width="250" height="90" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
+<text x="845.0" y="144.7" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">9.0 Notification sender</text>
+<text x="845.0" y="159.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">fixed templates,</text>
+<text x="845.0" y="173.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">no database access</text>
+<rect x="1040" y="120" width="170" height="64" rx="2" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="1125.0" y="156.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Amazon SES</text>
+<rect x="1275" y="120" width="165" height="64" rx="2" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="1357.5" y="156.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Veteran inbox</text>
+<rect x="420" y="700" width="220" height="56" fill="#dae8fc" stroke="none"/>
+<path d="M640,700 L420,700 L420,756 L640,756" fill="none" stroke="#6c8ebf" stroke-width="1.6"/>
+<line x1="464" y1="700" x2="464" y2="756" stroke="#6c8ebf" stroke-width="1"/>
+<text x="442.0" y="732.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D2</text>
+<text x="470.0" y="732.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">org_maryland DB</text>
+<rect x="760" y="700" width="220" height="56" fill="#dae8fc" stroke="none"/>
+<path d="M980,700 L760,700 L760,756 L980,756" fill="none" stroke="#6c8ebf" stroke-width="1.6"/>
+<line x1="804" y1="700" x2="804" y2="756" stroke="#6c8ebf" stroke-width="1"/>
+<text x="782.0" y="732.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D13</text>
+<text x="810.0" y="724.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">MD backups</text>
+<text x="810.0" y="739.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">Maryland key</text>
+<rect x="420" y="800" width="220" height="56" fill="#d5e8d4" stroke="none"/>
+<path d="M640,800 L420,800 L420,856 L640,856" fill="none" stroke="#82b366" stroke-width="1.6"/>
+<line x1="464" y1="800" x2="464" y2="856" stroke="#82b366" stroke-width="1"/>
+<text x="442.0" y="832.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D3</text>
+<text x="470.0" y="832.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">org_virginia DB</text>
+<rect x="760" y="800" width="220" height="56" fill="#d5e8d4" stroke="none"/>
+<path d="M980,800 L760,800 L760,856 L980,856" fill="none" stroke="#82b366" stroke-width="1.6"/>
+<line x1="804" y1="800" x2="804" y2="856" stroke="#82b366" stroke-width="1"/>
+<text x="782.0" y="832.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D14</text>
+<text x="810.0" y="824.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">VA backups</text>
+<text x="810.0" y="839.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">Virginia key</text>
+<rect x="269.2" y="336.0" width="181.6" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="360.0" y="348.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">JSON security events (Internal)</text>
+<text x="360.0" y="361.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">stdout</text>
+<rect x="293.4" y="294.1" width="226.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="406.6" y="306.1" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">record view/download (IDs) (Restricted)</text>
+<text x="406.6" y="319.1" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">SQL</text>
+<rect x="178.6" y="489.9" width="226.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="291.8" y="501.9" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">record view/download (IDs) (Restricted)</text>
+<text x="291.8" y="514.9" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">SQL</text>
+<rect x="603.2" y="457.0" width="153.6" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="680.0" y="469.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">sanitized lines (Internal)</text>
+<text x="680.0" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">append-only</text>
+<rect x="963.4" y="335.0" width="103.2" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1015.0" y="347.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">events (Internal)</text>
+<text x="1015.0" y="360.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">query</text>
+<rect x="1206.2" y="335.0" width="97.6" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1255.0" y="347.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">alert (Internal)</text>
+<text x="1255.0" y="360.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">email</text>
+<rect x="972.5" y="485.0" width="260.0" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1102.5" y="497.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">read (security role only, audited) (Internal)</text>
+<text x="1102.5" y="510.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS</text>
+<rect x="455.2" y="125.0" width="209.6" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="560.0" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">template ID + address (Confidential)</text>
+<text x="560.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS (internal)</text>
+<rect x="888.0" y="207.0" width="204.0" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="990.0" y="219.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">fixed text + address (Confidential)</text>
+<text x="990.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">TLS API</text>
+<rect x="1150.8" y="207.0" width="198.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1250.0" y="219.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">notice / reset link (Confidential)</text>
+<text x="1250.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">SMTP over TLS</text>
+<rect x="598.0" y="763.0" width="204.0" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="700.0" y="775.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">daily encrypted backup (Restricted)</text>
+<text x="700.0" y="788.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">platform backup</text>
+<rect x="598.0" y="861.0" width="204.0" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="700.0" y="873.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">daily encrypted backup (Restricted)</text>
+<text x="700.0" y="886.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">platform backup</text>
+<text x="1040.0" y="682.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#444">Restores run one state at a time,</text>
+<text x="1040.0" y="696.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#444">then the X-ORG test (SR-13).</text>
+<text x="1040.0" y="710.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#444">5.2 Virginia API sends notices</text>
+<text x="1040.0" y="724.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#444">the same way (not drawn).</text>
+<rect x="20" y="910" width="22" height="14" rx="3" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="48.0" y="920.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">External entity</text>
+<rect x="150" y="910" width="22" height="14" rx="3" fill="#f5f5f5" stroke="#666666"/>
+<text x="178.0" y="920.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Process (shared)</text>
+<rect x="280" y="910" width="22" height="14" rx="3" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="308.0" y="920.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Maryland</text>
+<rect x="410" y="910" width="22" height="14" rx="3" fill="#d5e8d4" stroke="#82b366"/>
+<text x="438.0" y="920.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Virginia</text>
+<rect x="540" y="910" width="22" height="14" rx="3" fill="#ffffff" stroke="#999999"/>
+<text x="568.0" y="920.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Planned / open</text>
+<line x1="680" y1="917" x2="720" y2="917" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="726.0" y="920.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Trust boundary</text>
+<text x="830.0" y="920.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Store: open-ended box · Label: data (classification) / protocol</text>
+</svg>
