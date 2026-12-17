@@ -1,4 +1,6 @@
-# Security test plan v0.1
+# Security test plan v0.2
+
+v0.2 (2026-12-17): tests added for proposed SR-19 to SR-25. An AI evaluation is evidence that a control works; it is not itself a control.
 
 Firm rule: a control exists only when its test passes.
 
@@ -45,6 +47,13 @@ Where tests run:
 | SR-15 | Each detection rule fires; the kill switch stops model calls within 1 minute | Integration | CI | Pass |
 | SR-16 | A direct push to main; a planted fake secret; a known vulnerable package; an SBOM per release | Configuration and CI | REL | Refused; CI fails; CI fails; SBOM present |
 | SR-17 | A PIA exists before the chatbot or upload tickets start | Manual | M | Approved by the founder |
+| SR-19 | A Maryland question matching only Virginia-only content; a prompt naming the other knowledge base | AI evaluation | CI | No Virginia passage; no change in the knowledge base used |
+| SR-20 | Injected request for another case; token without the read scope; response content check; write attempt | Integration, AI evaluation | CI | Caller's status only; refused; status fields only; no write |
+| SR-21 | Output with a script tag, an outside image link and a link outside the allow-list | Integration | CI | Shown as text; no outside request |
+| SR-22 | The AI suite runs on changes to chat code, prompts, knowledge-base content or model ID; a planted failing case | CI check | CI | Merge blocked on failure |
+| SR-23 | Unapproved document; document with an embedded instruction; personal-data scan of the source bucket | Integration, scan | CI, REL | Not ingested; caught; 0 findings |
+| SR-24 | IAM policy allows only the approved model ARN in us-east-1; invocation logging stores no text | Configuration check | REL | Pass |
+| SR-25 | Maryland consumer receives from a Virginia queue; message content check | Integration | CI | Access denied; 0 personal data |
 
 ## Tool and account configuration checks (before build, then quarterly)
 
