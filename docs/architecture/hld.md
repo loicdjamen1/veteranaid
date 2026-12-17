@@ -1,14 +1,24 @@
-# VeteranAid high-level design (HLD) v0.2
+# VeteranAid high-level design (HLD) v0.3
 
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-16 |
-| Status | **Draft for review (v0.2: moved to AWS, 2026-12-16).** Design choices marked *pending ratification* wait for the founder |
+| Status | **Draft for review (v0.3).** Design choices marked *pending ratification* wait for the founder |
+| Project | Designed for production, built by me, deployed on demand for demonstration |
+| Rule | **Design for production, deploy on demand.** One architecture and one codebase describe the full production system. Profiles differ only by configuration. Security never differs between profiles (AP-04, section 7.3) |
 | Author | Enterprise Architect (Claude, skill togaf-enterprise-architect): Phase C (data, applications) and Phase D (technology), light pass |
 | Inputs | Decision 2026-12-16 (AWS, Amazon Cognito for staff, Amazon Bedrock; PR #8), `docs/requirements/requirements-backlog.md` (v3.0, AWS edits in PR #8), `docs/requirements.md` v2.3, `docs/architecture/2026-12-01_requirements-review.md`, `docs/security/` v0.2, `docs/decisions.md`, CLAUDE.md, Jira epics VAID-25 to VAID-36 |
 | Diagrams | `docs/architecture/dfd.drawio` (source: L0 and L1-A to L1-E), images in `docs/architecture/dfd/`, flow catalog in `docs/architecture/dfd/flows.md` |
 | Next reviewer | AI Security Engineer (skill veteranaid-secure-design), in a fresh session: threat model v0.2 on these DFDs |
 | Data | Fictional |
+
+**Change history**
+
+| Version | Date | Change |
+| --- | --- | --- |
+| v0.1 | 2026-12-16 | First draft (Azure target) |
+| v0.2 | 2026-12-16 | Moved to AWS: Cognito for staff, Bedrock, SES, ECS on Fargate (decision 2026-12-16) |
+| v0.3 | 2026-12-16 | Design for production, deploy on demand: one production architecture with four profiles (7.3); AP-04 security parity; local profile uses three Postgres containers and a Cognito staff pool; HD-7 static sites on CloudFront with private S3; HD-8 profiles; cost, tags, budget and teardown (7.4); demo plan and ADRs linked. Agreed items unchanged except where noted |
 
 **Tailoring:** this is a small project (one product, one team, one decision owner), so the ADM is done as a light pass. Phases C and D are covered here. The gap list and roadmap (Phases E and F) are short, at the end.
 
@@ -26,9 +36,13 @@
 - audit, logging and alerting;
 - backups.
 
-Two deployments are described:
-- **Release one build:** Docker Compose, on a developer machine and in CI. Fake data only.
-- **Target production:** AWS, the approved cloud (decision 2026-12-16). Fake data only for this course project (NFR-40).
+This HLD describes **one architecture: the production system** on AWS, the approved cloud (decision 2026-12-16). Production is fully designed and documented, but not run. The same design is deployed through four profiles that differ only by configuration (section 7.3):
+- **production:** the full design (documented, not run);
+- **demo:** the same Terraform modules in one AWS account at small sizes, created before a demo and destroyed after;
+- **showcase:** the static front end and a recorded walkthrough, always on;
+- **local:** a laptop, with Docker Compose.
+
+Fake data only in every profile (NFR-40). Security never differs between profiles (AP-04).
 
 **Out of scope:**
 - VA system integration;
@@ -56,6 +70,7 @@ Architecture principles added by this design (*pending ratification*):
 | AP-01 | One state, one process | Any component that reads or writes veteran records serves exactly one organization. | One bug or break-in then reaches one state at most. This is the worst-day risk (R01, R19). |
 | AP-02 | Stateless shared services only | A shared component may process both states' data only if it stores nothing, holds no database credentials, and logs no content. Examples: the malware scanner, the notification sender, the edge gateway. | Running two copies of every utility costs more and adds little, because a stateless service has nothing to leak at rest. The security engineer must agree this exception. |
 | AP-03 | Identity decides the organization | The organization comes from a token signed by the auth service, never from the URL, a header the browser sets, or the request body. | Stops organization tampering (T04). |
+| AP-04 | Security parity across profiles | Every profile runs the same security controls: authentication and MFA, authorization, customer separation, encryption, audit logging, least privilege and secrets handling. Security settings are fixed inside the modules and code, never per-profile variables. Profiles may change only sizes, counts, availability zones, backup retention, URLs and budgets. No "if demo: skip security" code. | A demo that is weaker than production proves nothing, and a skipped control tends to reach production later. |
 
 ## 3. Context (L0) and stakeholders
 
@@ -134,8 +149,8 @@ There are 62 flows across 6 DFD pages, each with its data, classification and pr
 | --- | --- | --- | --- | --- |
 | 1.0 | Edge gateway | TLS, WAF and rate limits, routing by organization (asks 2.0, then forwards to 5.1 or 5.2) | None (TLS certificate only) | Both states (stateless, AP-02) |
 | 2.0 | Auth service | Veteran and partner sign-in, sessions, lockout, staff mapping from Amazon Cognito, issues short-lived internal tokens signed with its private key | D1 only; the token-signing private key | Both states (identity only) |
-| 3.0 | Website | Static veteran pages | None | Public |
-| 4.0 | Admin portal | Static staff pages; separate host and port; Cognito sign-in | None | Staff |
+| 3.0 | Website | Static veteran pages, served by CloudFront from a private S3 bucket (HD-7) | None | Public |
+| 4.0 | Admin portal | Static staff pages, served by CloudFront from a private S3 bucket (HD-7); separate domain; Cognito sign-in | None | Staff |
 | 5.1 | Maryland API | All Maryland record logic; SR-1 checks; deny by default; uploads; reports; retention job | D2 (Maryland user), Maryland storage, Maryland key; the auth public key | **Maryland only** |
 | 5.2 | Virginia API | Same image as 5.1, Virginia configuration | D3, Virginia storage and key | **Virginia only** |
 | 5.3 | File cleaner | Re-encodes images, strips metadata, flattens or rejects PDFs. Runs inside 5.1 and 5.2 | Its state's storage | One state |
@@ -174,7 +189,9 @@ A routing bug alone can't expose the other state, because the state API holds ne
 
 ## 7. Technology view
 
-### 7.1 Release one: Docker Compose (*pending ratification*, decides B6 / VAID-42)
+### 7.1 Local profile: Docker Compose (*pending ratification*, decides B6 / VAID-42)
+
+The same services and security as production, on a laptop. It runs the same images and the same code paths.
 
 | Service | Image or role | Network | Secrets (from `.env`) | Volumes |
 | --- | --- | --- | --- | --- |
@@ -187,13 +204,23 @@ A routing bug alone can't expose the other state, because the state API holds ne
 | `notify` | Small sender; a local mail catcher in development | internal | None locally (Amazon SES through an IAM role in AWS) | - |
 | `web`, `admin` | Static files | public via edge (separate ports) | - | - |
 | `clamav` | ClamAV daemon | internal | - | Signatures only |
-| `db` | Postgres with the three databases and three users | internal | Superuser for init only | `pgdata` |
+| `db-identity`, `db-maryland`, `db-virginia` | **Three Postgres containers**, one per database, as in production (one RDS instance each). Each has its own user, password and volume, so no single database server holds both states (agreed 2026-12-16) | internal | Each container's own credentials only | `pgdata-identity`, `pgdata-md`, `pgdata-va` |
 
 This replaces today's single `api` service and single `uploads` volume, which challenge C37 and must-fix B6 flagged.
 
+**Staff sign-in locally:** a real Amazon Cognito staff user pool for the local profile (free tier), with MFA required. There is no mock login, so the sign-in code path is the same as production.
+
+**Same control, different mechanism (agreed 2026-12-16):** these are the only local differences, and the control stays the same:
+
+| Control | Production and demo | Local | Condition |
+| --- | --- | --- | --- |
+| Encryption at rest | AWS KMS (per-state keys) | Full-disk encryption on the laptop | Disk encryption must be on; fake data only |
+| Secrets | AWS Secrets Manager plus IAM task roles | `.env` (git-ignored, gitleaks), temporary AWS credentials | Never committed, logged or sent to a browser |
+| Email | Amazon SES | A local mail catcher | Same fixed templates and the same template tests |
+
 **Changes needed in repo files** (Claude Code, after ratification): `docker-compose.yml`, `.env.example` (split the secrets per state and set the chat cap to 20), and CLAUDE.md (stack and rule 4).
 
-### 7.2 Target production on AWS (*pending ratification*; cost depends on AS-57)
+### 7.2 Production on AWS (*pending ratification*; documented, not run)
 
 **Region and accounts (HD-6):**
 - Region: **us-east-1 (N. Virginia)**. It's close to both states and has the widest Bedrock model choice.
@@ -209,6 +236,7 @@ This replaces today's single `api` service and single `uploads` volume, which ch
 | Malware scan | ClamAV container (as in Compose) | Same as the tested build; low cost | Amazon GuardDuty Malware Protection for S3 (managed, priced per GB scanned) | Signature updates must be monitored |
 | Keys and secrets | AWS KMS: **one customer-managed key per state**, plus one shared; AWS Secrets Manager for database passwords and signing keys; ECS task roles (no access keys) | Per-state keys make the backup and restore boundary real | AWS-managed keys | Key policies and rotation need a written process |
 | Edge | Application Load Balancer with AWS WAF (managed rule groups and rate-based rules); TLS certificates from AWS Certificate Manager | TLS, WAF and rate limits in front of every public host | Amazon CloudFront in front of the ALB | The ALB and WAF have fixed monthly costs; decide with AS-57 |
+| Static sites (HD-7) | The website and admin portal are served by **Amazon CloudFront from a private S3 bucket** (Origin Access Control; Block Public Access on). An AWS WAF web ACL sits on CloudFront. The ALB serves the API only and accepts traffic only from CloudFront | No containers just to serve files; one front door with one WAF; the bucket is never public | Static containers behind the ALB (v0.2) | CloudFront cache rules and security headers must be set in the module |
 | Staff identity | Amazon Cognito: a **staff user pool** with MFA required and self-sign-up off; one pool per state is an option | One vendor; a leaver is disabled in one place (FR-19, FR-20) | Microsoft Entra ID (not chosen, 2026-12-16) | The founder's AWS root user also needs MFA (B1) |
 | AI | Amazon Bedrock, called through a VPC interface endpoint with the chatbot's task role. Amazon Bedrock Guardrails (prompt-attack and sensitive-information filters) as an extra layer | Bedrock doesn't store or log prompts and completions and doesn't use them for training | - | Guardrails are an extra layer, not the control (firm rule 1); our filter and cap stay |
 | Email | Amazon SES, with a verified neutral sending domain | Inside the approved cloud; fixed text only | A third-party email API | SES starts in sandbox mode; leaving it needs an AWS request |
@@ -217,7 +245,73 @@ This replaces today's single `api` service and single `uploads` volume, which ch
 | Build and deploy | GitHub Actions to Amazon ECR, then ECS, using GitHub OIDC with an IAM role (no stored AWS keys) | No long-lived deploy keys (SR-16) | - | Needs B1 and B2 first |
 | Spend controls | An AWS spend limit on the workload account, an AWS AI budget that **blocks new Bedrock usage** at its cap (set from the management account), AWS Budgets alerts at 50%, 80% and 100%, and the 20-message cap in our code | Replaces Azure's credit-subscription spending limit; keeps project rule 4's "spending limit on" true | Budget alerts only (they don't stop spending) | Billing data can lag, so the in-code cap is the first line |
 
-**Environments:** local (Compose), test (AWS), production (AWS). **Fake data in all three** (NFR-40).
+**Profiles:** production, demo, showcase and local (section 7.3). **Fake data in all four** (NFR-40). **Account-wide S3 Block Public Access is on in every AWS account.**
+
+### 7.3 Deployment profiles (HD-8)
+
+One set of Terraform modules and one codebase. Each profile is a configuration file (`infra/envs/<profile>.tfvars`; local uses Docker Compose with the same images).
+
+| Profile | Purpose | Where and when | What changes (configuration only) | Why | Risk accepted (never security) |
+| --- | --- | --- | --- | --- | --- |
+| production | The full design | Documented, `terraform plan` only; **not run** | Nothing: the reference values (2 tasks per service across 2 AZs, backups 35 days, all alarms) | It's the design | None |
+| demo | Live demonstration | One AWS workload account (HD-6), created by `make demo-up` before a demo and destroyed by `make demo-down` after; **only with the founder's go for that run** | 1 Availability Zone, 1 NAT gateway, 1 task per service, smallest instance sizes, backups kept 1 day, SES in sandbox (verified recipients only), Bedrock AI budget $5 | Cost: about $0.30 an hour instead of about $225 a month | Availability, RPO and RTO targets (NFR-01 to NFR-03) are not met. An AZ outage ends the demo; the fallback video covers it |
+| showcase | Always-on public face | CloudFront flat-rate Free plan (WAF and DDoS included) with a private S3 bucket | Only the static site module: the website and admin pages show "Live demo offline" and link the recorded walkthrough. No backend, no data, no sign-in | Costs about $0 a month | No live functions; the video stands in for them |
+| local | Building and testing | A laptop, Docker Compose, free | Containers in place of managed services (section 7.1) | Free and fast | Same control, different mechanism for encryption at rest, secrets and email (section 7.1) |
+
+**Security controls that are identical in every profile that runs the app (local, demo, production):**
+- sign-in rules (Argon2, lockout, sessions);
+- staff MFA through Cognito;
+- the permission table, deny by default;
+- the per-state API, database, bucket, key and role;
+- signed internal tokens;
+- TLS;
+- the upload quarantine and scan;
+- the chatbot redaction, filter, cap and kill switch;
+- the JSON security log and the audit trail;
+- WAF rules;
+- least-privilege task roles;
+- secrets never in code.
+
+Showcase runs none of the app, and keeps the same TLS, headers, WAF and private bucket as production's static sites.
+
+**Terraform modules (built by Claude Code from Jira tasks):**
+
+| Module | Contents | Used by |
+| --- | --- | --- |
+| `network` | VPC, subnets, NAT, VPC endpoints | production, demo |
+| `edge` | ALB, AWS WAF (API), ACM certificates | production, demo |
+| `static_site` | CloudFront, private S3 bucket, Origin Access Control, WAF, security headers | production, demo, showcase |
+| `identity` | Cognito staff pool (MFA required), auth service | production, demo |
+| `state_stack` | **Used once per state:** that state's ECS service and task role, RDS instance, S3 bucket, KMS key and backup vault | production, demo |
+| `chatbot` | ECS service, Bedrock endpoint and guardrail, kill switch setting | production, demo |
+| `notify`, `scanner` | ECS services for email (SES) and ClamAV | production, demo |
+| `logging` | CloudWatch log groups, CloudTrail, metric filters and alarms D01 to D13 | production, demo |
+| `security_baseline` | GuardDuty, Security Hub, AWS Config, account-wide S3 Block Public Access | production, demo, showcase |
+| `cost_controls` | AWS Budgets alerts, spend limit, Bedrock AI budget | all AWS profiles |
+
+**Rule for variables:** module variables may set sizes, counts, availability zones, backup retention, domain names and budgets. Security settings are constants inside the modules, so no tfvars file can switch one off. CI runs `terraform validate` and a policy scan on every profile; it never runs `apply`.
+
+### 7.4 Cost, tags, budget and teardown
+
+**Cost per profile** (estimates, us-east-1 on-demand, December 2026; check with the AWS Pricing Calculator before any run):
+
+| Profile | Cost |
+| --- | --- |
+| production | About $225 a month if it ran. It is not run |
+| demo | About $0.30 an hour while up: about $1–2 for a 3–4 hour session, plus a few dollars for KMS keys waiting for deletion |
+| showcase | About $0–1 a month (CloudFront flat-rate Free plan; S3 storage) |
+| local | $0 |
+
+**Budget (AS-57, agreed 2026-12-16):** $25 a month on the demo and showcase account, with:
+- AWS Budgets alerts at 50%, 80% and 100%;
+- an AWS spend limit;
+- a Bedrock AI budget that blocks new usage at its cap (set from the management account, HD-6).
+
+**Tags (NFR-45):** every resource carries `Project=veteranaid`, `Environment=<profile>`, `Org=maryland|virginia|shared`, `Owner=loic`, `DataClass=fake` and `ManagedBy=terraform`, set through Terraform `default_tags`.
+
+**One-command teardown (NFR-46):** `make demo-down` runs `terraform destroy` with `demo.tfvars`, then a leftover check that lists every resource tagged `Environment=demo` and fails if any is still billable. KMS keys enter their 7-day deletion wait.
+
+**Nothing is deployed or deleted without the founder's go for that run.** The bring-up, smoke test, live script and fallback are in `docs/demo/demo-plan.md`.
 
 ## 8. Security architecture
 
@@ -250,7 +344,10 @@ This replaces today's single `api` service and single `uploads` volume, which ch
 | NFR-26/27/30/34 accessibility, speed, reading level, browsers | Static front ends 3.0 and 4.0 | Automated checks |
 | NFR-36 encryption at rest | Customer-managed keys per state | Configuration check |
 | NFR-39 backups per state | D13, D14 | Backup inspection |
-| NFR-43 hosting budget | Product choices in 7.2 | **Blocked: AS-57** |
+| NFR-43 hosting budget | `cost_controls` module; section 7.4 | Budget and alert configuration check |
+| NFR-44 security parity across profiles (new) | AP-04; security constants in modules | Parity smoke test in local and demo; CI check that security code never reads the profile name |
+| NFR-45 required tags (new) | Terraform `default_tags` | Policy scan on every plan |
+| NFR-46 demo teardown leaves nothing billable (new) | `make demo-down` with the leftover check | Run after every demo |
 
 ## 10. Gaps and roadmap
 
@@ -263,6 +360,8 @@ This replaces today's single `api` service and single `uploads` volume, which ch
 | G5 | No CI or branch protection → CI scans, OIDC deploys | Technology | VAID-37, VAID-38 (B1, B2) |
 | G6 | `docs/architecture.drawio` and the Confluence Architecture page show the old flows | Docs | Update after review |
 | G7 | No user journeys | Business | Phase B, next |
+| G8 | No Terraform modules or profile settings → modules and `production`, `demo`, `showcase` tfvars (7.3) | Technology | New tasks under VAID-25 |
+| G9 | No demo tooling → `make demo-up`, `demo-smoke`, `demo-down` and the leftover check | Technology | New tasks under VAID-25 |
 
 **Order:**
 1. B1, B2 (repo and CI);
@@ -285,6 +384,8 @@ Separation foundations come first.
 | HD-4 | AWS product choices in 7.2 | Agree, apart from the edge and the number of database servers, which wait for AS-57 | Fit and cost |
 | HD-5 | Chat transcripts stored per state through the state API (D9), not in the chatbot | Agree | Keeps Restricted text inside its state, and the chatbot without credentials |
 | HD-6 | Region us-east-1; AWS Organizations with a management account and one workload account; per-state accounts later | Agree | Needed for the Bedrock budget block; per-state accounts add cost now |
+| HD-7 | Website and admin portal on CloudFront with a private S3 bucket and WAF; the ALB serves the API only | **Agreed 2026-12-16** | One front door, no public bucket, near-zero cost for showcase |
+| HD-8 | Design for production, deploy on demand: four profiles (7.3), security parity (AP-04), cost, tags, budget and teardown (7.4) | **Agreed 2026-12-16** (founder's rule) | One architecture to explain; live only when needed; nothing weaker in a demo |
 
 **Assumptions:**
 - No SSN is stored (C34, open).
@@ -292,7 +393,7 @@ Separation foundations come first.
 - Both states use America/New_York time.
 
 **Open questions:**
-1. The monthly hosting budget (AS-57) decides the edge tier and whether there are three database servers or one.
+1. Resolved: AS-57 is $25 a month for the demo and showcase account. Production keeps one database server per state, because separation is the same in every profile (AP-04).
 2. SSN: confirm none.
 3. HMIS: each state's system and the method (manual entry or export).
 4. Whether the founder wants a pen test before the first AWS deploy.
