@@ -131,13 +131,13 @@ flowchart TB
     style SH fill:#FFFFFF,stroke:#94A3B8,color:#0F172A
 ```
 
-Full design: [high-level design](docs/architecture/hld.md), [data flow diagrams](docs/architecture/dfd/) with 62 numbered flows, and [architecture decision records](docs/architecture/adr.md) (ADR-01 to ADR-41).
+Full design: [architecture v2](docs/architecture/v2/architecture-v2.md), with [data flow diagrams](docs/architecture/v2/dfd/) (L0, L1 and level 2 for the AI assistant, uploads and logging), a [runtime view](docs/architecture/v2/runtime-v2.png), a [flow catalog](docs/architecture/v2/flows-v2.md) and [architecture decision records](docs/architecture/adr.md) (ADR-01 to ADR-44).
 
 ## Technology
 
 | Workload | Technology | Why |
 | --- | --- | --- |
-| APIs and web back ends | FastAPI on Amazon EKS, deployed with Helm | Per-organization namespaces, node groups and Pod Identity roles make separation visible in the platform (ADR-03) |
+| APIs and web back ends | FastAPI on Amazon EKS, deployed with Helm | Per-organization namespaces, node groups and Pod Identity roles make separation visible in the platform (ADR-42) |
 | Static sites | CloudFront with a private S3 origin, AWS WAF | No public bucket; WAF in front (HD-7) |
 | Relational data | Amazon RDS for PostgreSQL: identity, org_maryland, org_virginia | One database server per organization, each with its own user and key (AP-01) |
 | Staff sign-in | Amazon Cognito, MFA required | Staff passwords are never stored by VeteranAid (SR-3) |
@@ -145,7 +145,7 @@ Full design: [high-level design](docs/architecture/hld.md), [data flow diagrams]
 | Event routing | Amazon EventBridge | Routes upload events and security findings (ADR-36) |
 | Automatic response | AWS Lambda, responder only | Switches the chatbot off or disables a partner key on an alarm, even if the cluster is down (ADR-37) |
 | Audit log archive | Amazon Data Firehose to a separate log-archive account, S3 Object Lock | A compromised workload account cannot change the audit trail (ADR-38) |
-| AI assistant (in design) | Amazon Bedrock with Guardrails; Bedrock Knowledge Bases, one per organization | Grounded answers; retrieval scoped by organization on the server (ADR-15, ADR-39, ADR-40) |
+| AI assistant (in design) | Amazon Bedrock with Guardrails, in-Region in us-east-1; Bedrock Knowledge Bases, one per organization, on S3 Vectors | Grounded answers; retrieval scoped by organization on the server; data stays in one region (ADR-15, ADR-39, ADR-40, ADR-43, ADR-44) |
 | Malware scanning | ClamAV | Every upload is scanned in quarantine before anyone can open it |
 | Infrastructure | Terraform modules with per-profile settings | One design, different sizes; security settings are constants |
 | Supply chain | GitHub Actions with OIDC, cosign signing, Kyverno admission | No stored cloud keys; only signed images run (ADR-30, ADR-34) |
@@ -283,17 +283,17 @@ flowchart TB
 | showcase | Static front end and a recorded walkthrough | Always on |
 | local | Development on a laptop | Docker Compose |
 
-Settings that may differ: sizes, counts, Availability Zones, backup retention, URLs, log level, budgets. Settings that never differ: sign-in and MFA, authorization, organization separation, encryption, audit logging, least privilege, secrets handling. Details: [high-level design, section 7.3](docs/architecture/hld.md) and the [demo plan](docs/demo/demo-plan.md).
+Settings that may differ: sizes, counts, Availability Zones, backup retention, URLs, log level, budgets. Settings that never differ: sign-in and MFA, authorization, organization separation, encryption, audit logging, least privilege, secrets handling. Details: [architecture v2, section 6](docs/architecture/v2/architecture-v2.md#6-deployment-profiles) and the [demo plan](docs/demo/demo-plan.md).
 
 ## Requirements
 
 | Type | Count | Examples |
 | --- | --- | --- |
 | Functional requirements | 38 | FR-01 every record belongs to exactly one organization; FR-03 cross-organization requests return "not found"; FR-17 chatbot scope |
-| Non-functional requirements | 46 | NFR-01 99.5% availability (production design); NFR-16 upload scan within 5 minutes; NFR-44 security parity across profiles |
+| Non-functional requirements | 46 | NFR-01 99.5% availability (production design); NFR-29 upload scan within 5 minutes; NFR-44 security parity across profiles |
 | User stories | 39 | US-07 intake queue; US-18 ask general questions any time; US-28 aggregate figures for program managers |
 | Security requirements | 25 (9 agreed, 16 proposed) | SR-1 records and uploads; SR-5 organizations never mix; SR-20 read-only chat tool |
-| Architecture decisions | 41 ADRs, 11 design decisions | ADR-03 Amazon EKS; ADR-38 log archive; HD-11 EKS platform guardrails |
+| Architecture decisions | 44 ADRs, 11 design decisions | ADR-42 Amazon EKS; ADR-38 log archive; HD-11 EKS platform guardrails |
 
 Sources: [requirements](docs/requirements.md), [security requirements (proposed)](docs/security/security-requirements-proposed.md), [decisions log](docs/decisions.md).
 
@@ -305,7 +305,7 @@ Sources: [requirements](docs/requirements.md), [security requirements (proposed)
 | Requirements | Product owner draft, customer challenge, enterprise architect review | Done (v2.5) |
 | Architecture v1 | TOGAF light pass: high-level design, data flow diagrams, ADRs | Done |
 | Threat model v1 | STRIDE, LINDDUN, attack trees, risk register | Done on architecture v1 |
-| Architecture v2 | AI assistant path, level 2 data flow diagrams, runtime view | Planned |
+| Architecture v2 | AI assistant path, level 2 data flow diagrams, runtime view, traceability check | Done (v2.0) |
 | Threat model v2 | OWASP LLM Top 10, MITRE ATLAS and ATT&CK on architecture v2 | Planned |
 | Repository controls | gitleaks pre-commit; protected main branch with required review | Done |
 | CI pipeline | GitHub Actions gates: secrets, SAST, dependencies, IaC, containers, AI evaluations | Not started |
@@ -326,10 +326,10 @@ Sources: [requirements](docs/requirements.md), [security requirements (proposed)
     ├── requirements.md           FR, NFR, user stories, assumptions
     ├── requirements/             Consolidated backlog
     ├── architecture/
-    │   ├── hld.md                High-level design
+    │   ├── v2/                   Architecture v2 (design of record): document,
+    │   │                         diagrams (draw.io, PNG, SVG), generator
     │   ├── adr.md                Architecture decision records
-    │   ├── dfd.drawio            Data flow diagrams (source)
-    │   └── dfd/                  Diagram images, flow list, generator
+    │   └── hld.md, dfd*          Architecture v1, superseded, kept for history
     ├── security/                 Review, principles, threat model, test plan,
     │                             risk register, detection and response
     └── demo/demo-plan.md         Demo script, checks and teardown
