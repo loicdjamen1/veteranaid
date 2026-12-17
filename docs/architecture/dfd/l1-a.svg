@@ -2,7 +2,7 @@
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
 <rect width="1440" height="960" fill="#ffffff"/>
 <text x="20.0" y="30.3" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#222">DFD L1-A: access and routing by organization</text>
-<text x="20.0" y="49.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#666">VeteranAid (fictional) · Target (pending review) · v0.2 · 2026-12-16</text>
+<text x="20.0" y="49.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#666">VeteranAid (fictional) · Production design (every profile uses it) · v0.3 · 2026-12-16</text>
 <rect x="20" y="90" width="260" height="560" rx="6" fill="none" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
 <text x="30.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b85450">TB1 Internet (untrusted)</text>
 <rect x="310" y="300" width="240" height="220" rx="6" fill="none" stroke="#b85450" stroke-width="1.6" stroke-dasharray="8 5"/>
@@ -40,9 +40,10 @@
 <text x="425.0" y="152.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">staff user pool,</text>
 <text x="425.0" y="166.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">MFA required</text>
 <rect x="330" y="360" width="200" height="110" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
-<text x="430.0" y="404.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">1.0 Edge gateway</text>
-<text x="430.0" y="419.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">TLS, WAF, rate limits,</text>
-<text x="430.0" y="433.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">router by organization</text>
+<text x="430.0" y="397.5" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">1.0 Edge gateway</text>
+<text x="430.0" y="411.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">CloudFront + WAF (pages),</text>
+<text x="430.0" y="426.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">ALB + WAF (API),</text>
+<text x="430.0" y="440.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">router by organization</text>
 <rect x="630" y="110" width="210" height="96" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
 <text x="735.0" y="147.7" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">2.0 Auth service</text>
 <text x="735.0" y="162.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">veteran + partner sign-in,</text>
@@ -55,11 +56,13 @@
 <text x="680.0" y="306.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">logins, roles, org,</text>
 <text x="680.0" y="320.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">key hashes</text>
 <rect x="900" y="110" width="180" height="64" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
-<text x="990.0" y="138.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">3.0 Website</text>
-<text x="990.0" y="153.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">static pages</text>
+<text x="990.0" y="131.7" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">3.0 Website</text>
+<text x="990.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">static: CloudFront +</text>
+<text x="990.0" y="160.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">private S3</text>
 <rect x="1120" y="110" width="180" height="64" rx="14" fill="#f5f5f5" stroke="#666666" stroke-width="1.6"/>
-<text x="1210.0" y="138.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">4.0 Admin portal</text>
-<text x="1210.0" y="153.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">static, staff only</text>
+<text x="1210.0" y="131.7" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">4.0 Admin portal</text>
+<text x="1210.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">static: CloudFront +</text>
+<text x="1210.0" y="160.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">private S3, staff only</text>
 <rect x="650" y="540" width="220" height="90" rx="14" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
 <text x="760.0" y="581.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">5.1 Maryland API</text>
 <text x="760.0" y="596.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">SR-1 checks, deny by default</text>
