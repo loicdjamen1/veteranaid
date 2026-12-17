@@ -129,6 +129,8 @@ def L2AI():
     p.n('S9', '7.9 Refuse or hand off\nfixed reply, caseworker\nhandoff, no chat text\nLLM09', 'proc', 310, 600, 190, 90)
     p.n('S10', '7.10 Record\nredacted history,\nsecurity event\nLLM02', 'proc', 770, 600, 190, 90)
     p.b('TB4-MD Maryland', 1360, 90, 280, 900)
+    p.n('D19', 'D19 guidance source\napproved by the PM', 'store', 1380, 140, 240, 60)
+    p.n('P14', '14.0 Ingestion job\nchunk, embed, tag org', 'proc', 1380, 270, 230, 70)
     p.n('D17', 'D17 knowledge base\nMaryland guidance', 'store', 1380, 440, 240, 60)
     p.n('P51', '5.1 Maryland API\nSR-1 check', 'proc', 1380, 600, 230, 80)
     p.n('D2', 'D2 org_maryland DB\nD9 chat history (30 days)', 'store', 1380, 780, 240, 60)
@@ -154,6 +156,8 @@ def L2AI():
     p.e('S8', 'S10', 'redacted exchange', 'Internal', 'in process', pts=[(470, 520), (470, 545), (820, 545)], lp=(720, 545))
     p.e('S10', 'P51', 'redacted history', 'Confidential', 'HTTPS (internal)', pts=[(1340, 660)], lp=(1150, 660))
     p.e('P51', 'D2', 'history row', 'Confidential', 'SQL as Maryland user', lp=(1495, 730))
+    p.e('D19', 'P14', 'approved guidance', 'Internal', 'S3 read', lp=(1495, 235))
+    p.e('P14', 'D17', 'chunks, embeddings, org tag', 'Internal', 'Bedrock KB ingestion', lp=(1495, 390))
     p.e('S10', 'D10', 'security event', 'Internal', 'stdout', pts=[(865, 930)], lp=(865, 820))
     p.note(40, 1030, 'Virginia is identical, with its own knowledge base, API and database. The model never chooses the\norganization, the knowledge base or whose case is read. A model refusal is never counted as a control.')
     return p

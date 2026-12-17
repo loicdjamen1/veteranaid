@@ -30,6 +30,8 @@
 <path d="M470.0,520.0 L470.0,520.0 L470.0,545.0 L820.0,545.0 L844.8,600.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
 <path d="M960.0,648.0 L1340.0,660.0 L1380.0,654.8" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
 <path d="M1496.2,680.0 L1499.1,780.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1498.9,200.0 L1496.3,270.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1496.1,340.0 L1499.1,440.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
 <path d="M865.0,690.0 L865.0,930.0 L900.0,930.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
 <rect x="40" y="170" width="200" height="64" rx="2" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
 <text x="140.0" y="206.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Veteran (Maryland)</text>
@@ -86,6 +88,15 @@
 <text x="865.0" y="641.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">redacted history,</text>
 <text x="865.0" y="656.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">security event</text>
 <text x="865.0" y="670.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">LLM02</text>
+<rect x="1380" y="140" width="240" height="60" fill="#ffffff" stroke="none"/>
+<path d="M1620,140 L1380,140 L1380,200 L1620,200" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1424" y1="140" x2="1424" y2="200" stroke="#334155" stroke-width="1"/>
+<text x="1402.0" y="174.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D19</text>
+<text x="1430.0" y="166.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">guidance source</text>
+<text x="1430.0" y="181.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">approved by the PM</text>
+<rect x="1380" y="270" width="230" height="70" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="1495.0" y="301.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">14.0 Ingestion job</text>
+<text x="1495.0" y="316.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">chunk, embed, tag org</text>
 <rect x="1380" y="440" width="240" height="60" fill="#ffffff" stroke="none"/>
 <path d="M1620,440 L1380,440 L1380,500 L1620,500" fill="none" stroke="#334155" stroke-width="1.6"/>
 <line x1="1424" y1="440" x2="1424" y2="500" stroke="#334155" stroke-width="1"/>
@@ -168,6 +179,12 @@
 <rect x="1418.2" y="715.0" width="153.6" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
 <text x="1495.0" y="727.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">history row (Confidential)</text>
 <text x="1495.0" y="740.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">SQL as Maryland user</text>
+<rect x="1412.6" y="220.0" width="164.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1495.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">approved guidance (Internal)</text>
+<text x="1495.0" y="245.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">S3 read</text>
+<rect x="1384.6" y="375.0" width="220.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1495.0" y="387.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">chunks, embeddings, org tag (Internal)</text>
+<text x="1495.0" y="400.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">Bedrock KB ingestion</text>
 <rect x="791.0" y="805.0" width="148.0" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
 <text x="865.0" y="817.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">security event (Internal)</text>
 <text x="865.0" y="830.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">stdout</text>

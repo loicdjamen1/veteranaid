@@ -78,7 +78,9 @@ Every flow on every v2 data flow diagram page, with its data, classification and
 | L2-AI-F17 | 7.8 Output check | 7.10 Record | redacted exchange | Internal | in process | one way |
 | L2-AI-F18 | 7.10 Record | 5.1 Maryland API | redacted history | Confidential | HTTPS (internal) | one way |
 | L2-AI-F19 | 5.1 Maryland API | D2 org_maryland DB | history row | Confidential | SQL as Maryland user | one way |
-| L2-AI-F20 | 7.10 Record | D10 security log | security event | Internal | stdout | one way |
+| L2-AI-F20 | D19 guidance source | 14.0 Ingestion job | approved guidance | Internal | S3 read | one way |
+| L2-AI-F21 | 14.0 Ingestion job | D17 knowledge base | chunks, embeddings, org tag | Internal | Bedrock KB ingestion | one way |
+| L2-AI-F22 | 7.10 Record | D10 security log | security event | Internal | stdout | one way |
 
 ## L2-UPLOAD: document upload pipeline
 
