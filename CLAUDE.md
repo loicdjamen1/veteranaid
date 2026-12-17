@@ -12,7 +12,8 @@ VeteranAid is a **fictional** nonprofit that helps homeless and at-risk veterans
 - Postgres with three databases, each on its own server (locally three containers, in AWS one RDS instance each): `identity` (veteran and partner logins, plus every user's role and organisation; staff sign in through Amazon Cognito (a staff user pool, MFA required) and are only mapped here, with no staff passwords stored), `org_maryland` and `org_virginia`. Each organisation has its own database user, which cannot connect to the other's database.
 - Simple HTML and JavaScript front ends: `web/` (public veteran site) and `admin/` (staff portal, its own container and port)
 - ClamAV container for upload scanning
-- Docker Compose for everything; Amazon Bedrock for the chatbot (called over HTTPS, not a container). AWS is the approved cloud (decision 2026-12-16)
+- Docker Compose locally; **Amazon EKS** on AWS (decision 2026-12-17), deployed with Helm charts, with a namespace, node group and EKS Pod Identity role per state and default-deny NetworkPolicies. Terraform creates the AWS side. Amazon Bedrock is the chatbot LLM (called over HTTPS, not a container); it is in the design, but **building the chatbot is deferred** (HD-10). AWS is the approved cloud (decision 2026-12-16)
+- Only the demo profile is ever deployed. All code is production code
 
 Planned API routes: `/auth`, `/veteran`, `/admin`, `/partner/v1`, `/chat`.
 
