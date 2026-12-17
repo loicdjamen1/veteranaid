@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Version | v2.4, 2026-12-16 (design for production, deploy on demand) |
+| Version | v2.5, 2026-12-17 (chatbot reads the veteran's own case status; success metric) |
 | Source | Product requirements draft v2 (Claude project doc `2026-12-01_veteranaid-product-requirements_v2`), plus the security rules in CLAUDE.md |
 | Owner | Product Owner (Claude). Ratified by Loic Djamen, founder |
 | Next reviews | Enterprise architect, then secure design (AI Security Engineer) |
@@ -42,7 +42,7 @@ Priority is MoSCoW for release one (Must, Should, Could, Won't).
 | FR-14 | Documents | Upload accepts PDF, JPEG and PNG, checked by content. Limits: 10 MB per file, 20 files per case. Statuses: checking, accepted, rejected (with a plain reason). Result within 5 minutes. | Must | US-14 | Ready |
 | FR-15 | Documents | Accepted documents are served as downloads only, to the veteran and the assigned caseworker. After closure, the veteran keeps download access for 30 days. | Must | US-15, US-16 | Ready |
 | FR-16 | Notifications | Contentless email ("You have an update, please sign in") on assignment, status change, document result and closure. The sender name and subject are neutral ("Account update") and do not name VeteranAid or homelessness services. [EA M6] | Should | US-17 | Ready |
-| FR-17 | Chatbot | General-help chatbot. No case data. No eligibility decisions, legal advice or promises. Handoff to the caseworker without the chat text. Cap of 20 messages per veteran per day. Transcripts are kept only for abuse and safety review, readable only by the security engineer, for 30 days. [EA M1] | Must | US-18, US-19 | Ready |
+| FR-17 | Chatbot | General-help chatbot. It may read **the signed-in veteran's own case status only** (stage, last-updated date, next step, stale flag) through one read-only tool that uses the veteran's own token; no documents, notes, names or IDs (AS-09, changed 2026-12-17). No eligibility decisions, legal advice or promises. Handoff to the caseworker without the chat text. Cap of 20 messages per veteran per day. Transcripts are kept only for abuse and safety review, readable only by the security engineer, for 30 days. [EA M1] | Must | US-18, US-19 | Ready |
 | FR-18 | Partner API | Each partner is registered to one organization. Submit a referral (it goes to that organization's intake queue), read the status of own referrals, withdraw while the status is "received". | Must | US-20 to US-22 | Ready |
 | FR-19 | Staff admin | Staff identities live only in the single staff identity provider, Amazon Cognito (decision 2026-12-16), which creates, disables and resets them. Our system maps each staff identity to exactly one role and one organization, and refuses staff with no mapping. A staff admin cannot remove a caseworker's mapping while the caseworker has assigned cases. Revoke partner keys within 1 business day of a partnership ending. [EA H1] | Must | US-23, US-24, US-26 | Ready |
 | FR-20 | Admin portal | Admin portal sign-in goes only through the staff identity provider, with MFA enforced there. Veteran and partner identities cannot sign in to it. [EA H1] | Must | US-25 | Ready |
@@ -179,6 +179,7 @@ Source: `docs/architecture/2026-12-01_requirements-review.md`. Rows changed by t
 | ID | Open value | Unblocks |
 | --- | --- | --- |
 | AS-57 | $25 a month for the demo and showcase account; agreed 2026-12-16 | NFR-43 |
+| AS-58 | Success metric: the percentage of new cases assigned to a caseworker within 2 business days (target from AS-42), reported per organization; agreed 2026-12-17 | US-28, FR-21 |
 
 ## Stories for FR-26 to FR-38 (v2.3)
 
@@ -237,3 +238,13 @@ Each also carries X-ORG and X-VET where it touches records.
 | New: security parity across profiles, required tags, demo teardown | NFR-44, NFR-45, NFR-46 |
 
 No existing ID changed. See `docs/architecture/hld.md` v0.3, section 7.3.
+
+## Changes in v2.5 (founder decisions, agreed 2026-12-17)
+
+| Change | Rows |
+| --- | --- |
+| AS-09 changed: the chatbot may read the signed-in veteran's own case status only, through one read-only tool that uses the veteran's own token. It was "reads no case data" | AS-09 (product requirements v2), FR-17 |
+| New: success metric | AS-58 |
+| One term for Maryland and Virginia: "organization"; US English everywhere | All (applied in the presentation pass) |
+
+No existing ID changed or removed.

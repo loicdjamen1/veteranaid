@@ -1,9 +1,9 @@
-# VeteranAid high-level design (HLD) v0.4
+# VeteranAid high-level design (HLD) v0.5
 
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-17 |
-| Status | **Draft for review (v0.4).** Design choices marked *pending ratification* wait for the founder |
+| Status | **Draft for review (v0.5).** Design choices marked *pending ratification* wait for the founder |
 | Project | Designed for production, built by me, deployed on demand for demonstration |
 | Rule | **Design for production, deploy on demand.** One architecture and one codebase describe the full production system. Profiles differ only by configuration. Security never differs between profiles (AP-04, section 7.3) |
 | Author | Enterprise Architect (Claude, skill togaf-enterprise-architect): Phase C (data, applications) and Phase D (technology), light pass |
@@ -20,6 +20,7 @@
 | v0.2 | 2026-12-16 | Moved to AWS: Cognito for staff, Bedrock, SES, ECS on Fargate (decision 2026-12-16) |
 | v0.3 | 2026-12-16 | Design for production, deploy on demand: one production architecture with four profiles (7.3); AP-04 security parity; local profile uses three Postgres containers and a Cognito staff pool; HD-7 static sites on CloudFront with private S3; HD-8 profiles; cost, tags, budget and teardown (7.4); demo plan and ADRs linked. Agreed items unchanged except where noted |
 | v0.4 | 2026-12-17 | Compute moves from ECS on Fargate to **Amazon EKS** (HD-9, founder's request): node groups and namespaces per state, EKS Pod Identity, NetworkPolicies, Kyverno, Helm, signed images (HD-11); new `eks_cluster` module; costs updated. Bedrock and the chatbot LLM stay in the design; building the chatbot is deferred (HD-10). Only the demo profile is deployed |
+| v0.5 | 2026-12-17 | The chatbot may read the signed-in veteran's own case status through one read-only tool that uses the veteran's own token (founder decision; AS-09, SP-08, 7.0, G4). Architecture v2 will draw it |
 
 **Tailoring:** this is a small project (one product, one team, one decision owner), so the ADM is done as a light pass. Phases C and D are covered here. The gap list and roadmap (Phases E and F) are short, at the end.
 
@@ -48,7 +49,7 @@ Fake data only in every profile (NFR-40). Security never differs between profile
 **Out of scope:**
 - VA system integration;
 - SMS;
-- a chatbot that reads case data;
+- a chatbot that reads case records, documents or notes (it may read the veteran's own case status only, decided 2026-12-17);
 - data transfer between states;
 - break-glass access;
 - native apps;
@@ -62,7 +63,7 @@ The 12 security principles in `docs/security/principles.md` (SP-01 to SP-12) are
 | --- | --- |
 | SP-01 Separation first | Each state has its own API process, database user, encryption key, file store, download origin and backups. No component holds both states' credentials. |
 | SP-05 Defense in depth | A cross-state read needs four failures at once: the router, the token check in the state API, the database user grant, and the encryption key. |
-| SP-08 AI is contained | The chatbot service holds no database credentials and sees no case data. Its safeguards run in our code. A kill switch turns it off without a deploy. |
+| SP-08 AI is contained | The chatbot service holds no database credentials. It reads only the signed-in veteran's own case status, through the organization's API with the veteran's own token. Its safeguards run in our code. A kill switch turns it off without a deploy. |
 
 Architecture principles added by this design (*pending ratification*):
 
@@ -156,7 +157,7 @@ There are 62 flows across 6 DFD pages, each with its data, classification and pr
 | 5.2 | Virginia API | Same image as 5.1, Virginia configuration | D3, Virginia storage and key | **Virginia only** |
 | 5.3 | File cleaner | Re-encodes images, strips metadata, flattens or rejects PDFs. Runs inside 5.1 and 5.2 | Its state's storage | One state |
 | 6.0 | Malware scanner | ClamAV; scans a stream; stores nothing | None | Both states (AP-02, *pending ratification*) |
-| 7.0 | Chatbot service | Kill switch, daily cap, redaction, injection screen, output filter, handoff | The AI endpoint key; **no database credentials** | Both states (no case data) |
+| 7.0 | Chatbot service | Kill switch, daily cap, redaction, injection screen, output filter, handoff | The AI endpoint key; **no database credentials**; the veteran's own short-lived token for one read-only status call | Both states (own case status only) |
 | 8.1 / 8.2 | Download origins | Serve files as attachments from a separate domain, using signed short-lived links | Read-only access to its state's file store | One state each |
 | 9.0 | Notification sender | Sends fixed-text emails from template IDs; stores nothing | The email service key | Both states (AP-02) |
 | 10.0 / 11.0 | Log collector, alerting | Sanitize JSON events, store them in D10, run rules D01 to D12 | The log workspace | Shared (no veteran data) |
@@ -328,7 +329,7 @@ Showcase runs none of the app, and keeps the same TLS, headers, WAF and private 
 | Separation | Per-state process, database user, key, storage, download origin and backup (SR-5, SR-13) |
 | Secrets | `.env` locally (git-ignored, gitleaks); AWS Secrets Manager, KMS and EKS Pod Identity roles in AWS. No secret reaches a browser or a log |
 | Uploads | Quarantine, scan, clean, store, download from a separate origin as an attachment with nosniff (SR-1) |
-| AI | No case data; redaction and an injection screen before the model; output filter after it; cap of 20; kill switch (SR-6, SR-15) |
+| AI | Own case status only, through one read-only tool with the veteran's token; redaction and an injection screen before the model; output filter after it; cap of 20; kill switch (SR-6, SR-15) |
 | Logging and audit | JSON events to D10 (no veteran data, security engineer only); per-state audit tables for record views (D11, D12); alerts D01 to D12 (SR-8, SR-12, SR-15) |
 | Kubernetes | Per-state namespaces and node groups; EKS Pod Identity per service account; default-deny NetworkPolicies; Kyverno admission policies; private cluster endpoint; cluster admin only through an IAM Identity Center role; EKS audit logs in CloudWatch (HD-9, HD-11) |
 | Delivery | Private repo, protected `main`, CI scans, SBOM, signed images, OIDC deploys (SR-16; must-fix B1 and B2) |
@@ -362,7 +363,7 @@ Showcase runs none of the app, and keeps the same TLS, headers, WAF and private 
 | G1 | One `api` service with both states' secrets → one API per state behind the router | Application, technology | VAID-42 (B6) |
 | G2 | Single `uploads` volume → per-state quarantine and stores, plus download origins | Data | E4 (VAID-29) |
 | G3 | No auth service or internal token → 2.0 with signed short-lived tokens | Application | E1 (VAID-26), E8 (VAID-33) |
-| G4 | Chatbot sources say "own case, 50 a day" → no case data, 20 a day, kill switch | Application | VAID-39, VAID-40 (B3, B4) |
+| G4 | Chatbot sources say "own case, 50 a day" → own case status only through a read-only tool (decided 2026-12-17), 20 a day, kill switch | Application | VAID-39, VAID-40 (B3, B4) |
 | G5 | No CI or branch protection → CI scans, OIDC deploys | Technology | VAID-37, VAID-38 (B1, B2) |
 | G6 | `docs/architecture.drawio` and the Confluence Architecture page show the old flows | Docs | Update after review |
 | G7 | No user journeys | Business | Phase B, next |
@@ -411,7 +412,7 @@ Separation foundations come first.
 **Risks this design reduces:**
 - R01 and R19 (cross-state exposure): AP-01, AP-03.
 - R09 (wrong-state restore): per-state backups and keys.
-- R06 (chatbot): no case data, our own filter.
+- R06 (chatbot): own case status only, read-only tool, our own filter.
 
 **New risks this design adds:**
 - RD-1: the router or token setup is misconfigured. *Mitigation:* the token organization check in each API, and X-ORG tests.
