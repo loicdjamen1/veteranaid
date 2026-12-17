@@ -94,7 +94,7 @@ Ranked by business impact, with the worst day first:
     - Email: notifications carry no data (SR-14).
     - The shared log holds veteran data. *Control:* a log-content scan (SR-12).
   - **OR: it is restored into the wrong state** (T17). *Control:* per-state backups and keys; the restore drill runs X-ORG (SR-13).
-  - **OR: the chatbot reveals it.** *Control:* no case data in release one (SR-6).
+  - **OR: the chatbot reveals it.** *Control:* the chat tool takes no parameters and uses the veteran's own token, so the organization's API returns only that veteran's case status (SR-6, SR-20 proposed).
 
 ### AT-2: Takeover of a veteran account
 

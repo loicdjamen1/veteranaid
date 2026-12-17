@@ -72,7 +72,7 @@ Read this section first. It says what to do with this file and what not to do.
 | FR-14 | Documents | Upload accepts PDF, JPEG and PNG, checked by content. Limits: 10 MB per file, 20 files per case. Statuses: checking, accepted, rejected (with a plain reason). Result within 5 minutes. | Must | US-14 | Ready |
 | FR-15 | Documents | Accepted documents are served as downloads only, to the veteran and the assigned caseworker. After closure, the veteran keeps download access for 30 days. | Must | US-15, US-16 | Ready |
 | FR-16 | Notifications | Contentless email ("You have an update, please sign in") on assignment, status change, document result and closure. The sender name and subject are neutral ("Account update") and do not name VeteranAid or homelessness services. [EA M6] | Should | US-17 | Ready |
-| FR-17 | Chatbot | General-help chatbot. No case data. No eligibility decisions, legal advice or promises. Handoff to the caseworker without the chat text. Cap of 20 messages per veteran per day. Transcripts are kept only for abuse and safety review, readable only by the security engineer, for 30 days. [EA M1] | Must | US-18, US-19 | Ready |
+| FR-17 | Chatbot | General-help chatbot. Own case status only, through one read-only tool with the veteran's own token (AS-09, changed 2026-12-17). No eligibility decisions, legal advice or promises. Handoff to the caseworker without the chat text. Cap of 20 messages per veteran per day. Transcripts are kept only for abuse and safety review, readable only by the security engineer, for 30 days. [EA M1] | Must | US-18, US-19 | Ready |
 | FR-18 | Partner API | Each partner is registered to one organization. Submit a referral (it goes to that organization's intake queue), read the status of own referrals, withdraw while the status is "received". | Must | US-20 to US-22 | Ready |
 | FR-19 | Staff admin | Staff identities live only in the single staff identity provider (decision 2026-11-16), which creates, disables and resets them. Our system maps each staff identity to exactly one role and one organization, and refuses staff with no mapping. A staff admin cannot remove a caseworker's mapping while the caseworker has assigned cases. Revoke partner keys within 1 business day of a partnership ending. [EA H1] | Must | US-23, US-24, US-26 | Ready |
 | FR-20 | Admin portal | Admin portal sign-in goes only through the staff identity provider, with MFA enforced there. Veteran and partner identities cannot sign in to it. [EA H1] | Must | US-25 | Ready |
@@ -95,7 +95,7 @@ Read this section first. It says what to do with this file and what not to do.
 | FR-37 | Veteran account | A veteran can close their account. Sign-in stops, and records stay until retention ends. [EA M7] | Should | US-30 | Ready |
 | FR-38 | Sessions | One active session per veteran. A new sign-in ends the previous session. [EA L3] | Should | US-03 | Ready |
 
-Note: FR-17 (chatbot: no case data, 20 messages a day) is the agreed rule. Older text in CLAUDE.md, Confluence SR-6, Jira VAID-21, `.env.example` and the Data inventory says otherwise. Those are being aligned (B3, B4, B5).
+Note: FR-17 (chatbot: own case status only since 2026-12-17; 20 messages a day) is the agreed rule. Older text in CLAUDE.md, Confluence SR-6, Jira VAID-21, `.env.example` and the Data inventory says otherwise. Those are being aligned (B3, B4, B5).
 
 ## 4. Non-functional requirements (v2.3)
 
@@ -161,7 +161,7 @@ SR-1 to SR-9 exist today: Confluence "Security requirements" and Jira VAID-16 to
 | SR-3 (VAID-18) | Staff sign in only through Amazon Cognito (a staff user pool with MFA required). No staff passwords are stored by us. Staff without a role and organization mapping are refused. | One identity per person; leavers are disabled in one place. | C06 |
 | SR-4 (VAID-19) | Add the staff admin limits: exact-email lookup, status only, no records (FR-32). PMs can't assign themselves (they have no caseworker role). | Separation of duties. | C14 |
 | SR-5 (VAID-20) | Extend "never mix" to backups, caches, search indexes, exports and email. Per-state encryption keys. | Every copy of the data is a path. | C19 |
-| SR-6 (VAID-21) | No case data in release one. Cap of 20 messages. Our own output filter for eligibility, legal and promise language, with a fixed handoff reply. Kill switch (SR-15). Transcripts kept 30 days, readable by the security engineer only. | Firm rule 1: the model's refusal is not a control. | C01, C02, C17 |
+| SR-6 (VAID-21) | Own case status only, through one read-only tool with the veteran's own token; no documents, notes, names or IDs (changed 2026-12-17). Cap of 20 messages. Our own output filter for eligibility, legal and promise language, with a fixed handoff reply. Kill switch (SR-15). Transcripts kept 30 days, readable by the security engineer only. | Firm rule 1: the model's refusal is not a control. | C01, C02, C17 |
 | SR-7 (VAID-22) | One auth method: a hashed API key shown once, with rotation. Each partner belongs to one organization. 60 requests a minute. | Smaller attack surface. | C07 |
 | SR-8 (VAID-23) | Add: the outcome and user_agent fields, the organization on every entry, audit trail events, and 12-month retention. Only the security engineer reads the log (FR-33). | Matches CLAUDE.md and FR-33. | C15 |
 | SR-9 (VAID-24) | CI must exist and run gitleaks, tests and a dependency scan on every pull request. Repo private, `main` protected. | The control is claimed today but doesn't exist. | C10 to C12 |
@@ -328,7 +328,7 @@ Conventions:
 | --- | --- | --- | --- | --- | --- |
 | T-B1 | Task | E0 | Make the repo private, protect main, remove unused apps, turn on 2FA | Security review B1 | Open (do first) |
 | T-B2 | Task | E0 | Add CI that runs gitleaks, the tests, SAST and a dependency scan on every pull request | Security review B2 | Open (do first) |
-| T-B3 | Task | E0 | Settle the chatbot's scope in one place: no case data in release one | Security review B3 | Open (do first) |
+| T-B3 | Task | E0 | Settle the chatbot's scope in one place: own case status only, read-only tool (decided 2026-12-17) | Security review B3 | Decided; update the sources |
 | T-B4 | Task | E0 | Settle the chatbot cap at 20 | Security review B4 | Open (do first) |
 | T-B5 | Task | E0 | Align the Data inventory with the agreed requirements | Security review B5 | Open (do first) |
 | T-B6 | Task | E0 | Decide how the API holds credentials | Security review B6 | Open (do first) |
@@ -392,7 +392,7 @@ Conventions:
 
 | # | Decision | Recommendation |
 | --- | --- | --- |
-| 1 | B3: the chatbot reads no case data in release one | Agree |
+| 1 | B3: the chatbot reads no case data in release one | **Decided 2026-12-17: own case status only, through one read-only tool with the veteran's own token** |
 | 2 | B6: one API container per state | Agree |
 | 3 | Store SSNs? (C34) | No. Store the VA file number only if a claim needs it, masked to the last 4 digits |
 | 4 | HMIS data sharing per state (C35) | Add as an external system with its own requirements and PIA before the profile and referral stories |

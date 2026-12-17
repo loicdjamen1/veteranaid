@@ -1,4 +1,4 @@
-# Security requirements: proposed changes (v0.1)
+# Security requirements: proposed changes (v0.2)
 
 Status: **Proposed**, 2026-12-01; SR-18 added 2026-12-16. Nothing here replaces the Confluence page or the Jira tickets until the founder agrees. After agreement, the Confluence page and VAID-16 to VAID-24 are updated, and new tickets are drafted for SR-10 to SR-17 (design before create).
 
@@ -15,7 +15,7 @@ Each record test includes:
 | SR-3 (VAID-18) | Staff sign in only through Amazon Cognito (a staff user pool with MFA required). No staff passwords are stored by us. Staff without a role and organization mapping are refused. | One identity per person; leavers are disabled in one place. | C06 |
 | SR-4 (VAID-19) | Add the staff admin limits: exact-email lookup, status only, no records (FR-32). PMs can't assign themselves (they have no caseworker role). | Separation of duties. | C14 |
 | SR-5 (VAID-20) | Extend "never mix" to backups, caches, search indexes, exports and email. Per-state encryption keys. | Every copy of the data is a path. | C19 |
-| SR-6 (VAID-21) | No case data in release one. Cap of 20 messages. Our own output filter for eligibility, legal and promise language, with a fixed handoff reply. Kill switch (SR-15). Transcripts kept 30 days, readable by the security engineer only. | Firm rule 1: the model's refusal is not a control. | C01, C02, C17 |
+| SR-6 (VAID-21) | Own case status only (decided 2026-12-17): one read-only tool, no parameters, called with the veteran's own token; the organization's API runs the SR-1 check; it returns stage, last-updated date, next step and stale flag only. Test: an injected request for another veteran's case returns nothing and logs access_denied. Cap of 20 messages. Our own output filter for eligibility, legal and promise language, with a fixed handoff reply. Kill switch (SR-15). Transcripts kept 30 days, readable by the security engineer only. | Firm rule 1: the model's refusal is not a control. | C01, C02, C17 |
 | SR-7 (VAID-22) | One auth method: a hashed API key shown once, with rotation. Each partner belongs to one organization. 60 requests a minute. | Smaller attack surface. | C07 |
 | SR-8 (VAID-23) | Add: the outcome and user_agent fields, the organization on every entry, audit trail events, and 12-month retention. Only the security engineer reads the log (FR-33). | Matches CLAUDE.md and FR-33. | C15 |
 | SR-9 (VAID-24) | CI must exist and run gitleaks, tests and a dependency scan on every pull request. Repo private, `main` protected. | The control is claimed today but doesn't exist. | C10 to C12 |
