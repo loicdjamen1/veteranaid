@@ -18,6 +18,7 @@ Source events are the JSON security log (login_succeeded, login_failed, access_d
 | D10 | Audit trail or security log read by any role other than the security engineer | Any | **Critical** | Treat as a compromise (PB1) |
 | D11 | Secret found by CI or pre-commit, or by GitHub secret scanning | Any | High | PB3 |
 | D12 | A new GitHub app, deploy key, webhook or collaborator, or a branch protection change | Any | High | Confirm with the founder; remove if unknown |
+| D13 | An AWS resource without the required tags, or a demo resource still running more than 12 hours after bring-up | Any | Medium | Run `make demo-down` and the leftover check (NFR-46); with the founder's go |
 
 ## Incident playbooks
 

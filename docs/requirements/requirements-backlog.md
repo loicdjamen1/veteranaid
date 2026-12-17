@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Version | v3.0, 2026-12-01 |
+| Version | v3.1, 2026-12-16 (NFR-43 set, NFR-44 to NFR-46 added: design for production, deploy on demand) |
 | Owner | Loic Djamen (founder). Prepared by Claude: Product Owner, Enterprise Architect and AI Security Engineer skills |
 | Sources | `docs/requirements.md` v2.3, `docs/architecture/2026-12-01_requirements-review.md`, `docs/security/` v0.2, `docs/decisions.md`, Claude project doc `2026-12-01_veteranaid-product-requirements_v2` |
 | Data | Fictional. All people, figures and records are invented |
@@ -143,7 +143,10 @@ Note: FR-17 (chatbot: no case data, 20 messages a day) is the agreed rule. Older
 | NFR-40 | Data | Real personal data in any environment, including production | 0 | Seed and fixture check that every person and document is marked SAMPLE; secret and personal-data scan in CI [EA H7] | Ready |
 | NFR-41 | Performance | API response time at peak load | p95 ≤ 1 second at 50 concurrent users on seeded fake data | Load test in CI before release [EA H9] | Ready |
 | NFR-42 | Monitoring | Time from a triggering event to an alert (FR-36) | ≤ 15 minutes | Generate triggering events in test; time the alert | Ready |
-| NFR-43 | Cost | Monthly hosting spend | ≤ budget set by the founder; alerts at 50%, 80% and 100% | Budget and alert configuration check | Blocked: AS-57 |
+| NFR-43 | Cost | Monthly AWS spend | Demo and showcase account: ≤ $25 a month (AS-57), with alerts at 50%, 80% and 100% and a spend limit. Production: estimate documented (HLD 7.4), not run | Budget, alert and spend-limit configuration check | Ready |
+| NFR-44 | Security | Security controls that differ between profiles (local, demo, production): authentication and MFA, authorization, customer separation, encryption, audit logging, least privilege, secrets | 0 (the local mechanism differences in HLD 7.1 are listed and agreed) | The same parity smoke test passes in local and demo; a CI check fails if security code reads the profile name; a Terraform policy scan finds no security setting exposed as a variable | Ready |
+| NFR-45 | Cost | AWS resources without the required tags (Project, Environment, Org, Owner, DataClass, ManagedBy) | 0 | Policy scan on every Terraform plan; tag check in the demo smoke test | Ready |
+| NFR-46 | Cost | Billable resources left after a demo teardown | 0 within 1 hour of `make demo-down` | Leftover check by tag after every demo | Ready |
 
 ## 5. Security requirements
 
@@ -393,7 +396,7 @@ Conventions:
 | 2 | B6: one API container per state | Agree |
 | 3 | Store SSNs? (C34) | No. Store the VA file number only if a claim needs it, masked to the last 4 digits |
 | 4 | HMIS data sharing per state (C35) | Add as an external system with its own requirements and PIA before the profile and referral stories |
-| 5 | AS-57: monthly hosting budget (NFR-43) | Founder to set a dollar amount |
+| 5 | AS-57: monthly hosting budget (NFR-43) | Decided 2026-12-16: $25 a month for the demo and showcase account |
 | 6 | Proposed SR changes and SR-10 to SR-17 | Agree, then update Confluence and Jira |
 | 7 | Risk register sign-off (`docs/security/risk-register.md`) | Founder signs each risk |
 | 8 | County or region in the intake queue (R15) | Keep county; accept R15 |

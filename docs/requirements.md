@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Version | v2.3, 2026-12-01 (enterprise architect review applied) |
+| Version | v2.4, 2026-12-16 (design for production, deploy on demand) |
 | Source | Product requirements draft v2 (Claude project doc `2026-12-01_veteranaid-product-requirements_v2`), plus the security rules in CLAUDE.md |
 | Owner | Product Owner (Claude). Ratified by Loic Djamen, founder |
 | Next reviews | Enterprise architect, then secure design (AI Security Engineer) |
@@ -13,7 +13,7 @@
 | Status | Meaning | Can Claude Code build it? |
 | --- | --- | --- |
 | **Ready** | Agreed by the founder or already a project rule | Yes, once it has a Jira ticket with tests |
-| **Blocked: AS-xx** | Agreed in principle, but one value waits on a founder decision. At v2.3: NFR-43 only | Not the blocked part |
+| **Blocked: AS-xx** | Agreed in principle, but one value waits on a founder decision. None at v2.4 | Not the blocked part |
 | **Proposed** | Recommended, not yet agreed. None at v2.3 | No |
 
 Two standing tests apply to every requirement that touches records:
@@ -69,9 +69,9 @@ Priority is MoSCoW for release one (Must, Should, Could, Won't).
 
 | ID | Category | Requirement | Target | How tested | Status |
 | --- | --- | --- | --- | --- | --- |
-| NFR-01 | Availability | Veteran site, admin portal and partner API are up | ≥ 99.5% per calendar month | Uptime check every minute; monthly report | Ready |
-| NFR-02 | Recovery | Maximum data loss (RPO), per organization and for identity | ≤ 24 hours | Quarterly restore drill per organization against a known record, then the X-ORG test [EA H6] | Ready |
-| NFR-03 | Recovery | Time to restore service (RTO) | ≤ 8 hours | Same drill, timed to passing smoke tests and the X-ORG test | Ready |
+| NFR-01 | Availability | Veteran site, admin portal and partner API are up (production profile; the demo profile accepts lower availability, HLD 7.3) | ≥ 99.5% per calendar month | Uptime check every minute; monthly report | Ready |
+| NFR-02 | Recovery | Maximum data loss (RPO), per organization and for identity (production profile) | ≤ 24 hours | Quarterly restore drill per organization against a known record, then the X-ORG test [EA H6] | Ready |
+| NFR-03 | Recovery | Time to restore service (RTO) (production profile) | ≤ 8 hours | Same drill, timed to passing smoke tests and the X-ORG test | Ready |
 | NFR-04 | Capacity | Release-one load | Per state: 300 active veterans, 8 caseworkers, 2 PMs. 15 partners. 50 concurrent users | Load test on seeded fake data; zero errors caused by load | Ready |
 | NFR-05 | Separation | Cross-organization records returned | 0 | X-ORG test on every record endpoint in CI; a failure blocks release | Ready |
 | NFR-06 | Separation | Cross-veteran records returned | 0 | X-VET test on every record endpoint in CI | Ready |
@@ -111,7 +111,10 @@ Priority is MoSCoW for release one (Must, Should, Could, Won't).
 | NFR-40 | Data | Real personal data in any environment, including production | 0 | Seed and fixture check that every person and document is marked SAMPLE; secret and personal-data scan in CI [EA H7] | Ready |
 | NFR-41 | Performance | API response time at peak load | p95 ≤ 1 second at 50 concurrent users on seeded fake data | Load test in CI before release [EA H9] | Ready |
 | NFR-42 | Monitoring | Time from a triggering event to an alert (FR-36) | ≤ 15 minutes | Generate triggering events in test; time the alert | Ready |
-| NFR-43 | Cost | Monthly hosting spend | ≤ budget set by the founder; alerts at 50%, 80% and 100% | Budget and alert configuration check | Blocked: AS-57 |
+| NFR-43 | Cost | Monthly AWS spend | Demo and showcase account: ≤ $25 a month (AS-57), with alerts at 50%, 80% and 100% and a spend limit. Production: estimate documented (HLD 7.4), not run | Budget, alert and spend-limit configuration check | Ready |
+| NFR-44 | Security | Security controls that differ between profiles (local, demo, production): authentication and MFA, authorization, customer separation, encryption, audit logging, least privilege, secrets | 0 (the local mechanism differences in HLD 7.1 are listed and agreed) | The same parity smoke test passes in local and demo; a CI check fails if security code reads the profile name; a Terraform policy scan finds no security setting exposed as a variable | Ready |
+| NFR-45 | Cost | AWS resources without the required tags (Project, Environment, Org, Owner, DataClass, ManagedBy) | 0 | Policy scan on every Terraform plan; tag check in the demo smoke test | Ready |
+| NFR-46 | Cost | Billable resources left after a demo teardown | 0 within 1 hour of `make demo-down` | Leftover check by tag after every demo | Ready |
 
 ## Agreed decisions (2026-12-01)
 
@@ -175,7 +178,7 @@ Source: `docs/architecture/2026-12-01_requirements-review.md`. Rows changed by t
 
 | ID | Open value | Unblocks |
 | --- | --- | --- |
-| AS-57 | Monthly hosting budget in US dollars (founder to set) | NFR-43 |
+| AS-57 | $25 a month for the demo and showcase account; agreed 2026-12-16 | NFR-43 |
 
 ## Stories for FR-26 to FR-38 (v2.3)
 
@@ -225,3 +228,12 @@ Each also carries X-ORG and X-VET where it touches records.
 - Given an active session, when I sign in on another device, then the first session ends.
 - Unhappy: Given the old session sends a request, then it is treated as signed out.
 
+## Changes in v2.4 (design for production, deploy on demand, agreed 2026-12-16)
+
+| Change | Rows |
+| --- | --- |
+| AS-57 set to $25 a month for the demo and showcase account; NFR-43 now Ready | AS-57, NFR-43 |
+| Availability and recovery targets apply to the production profile | NFR-01 to NFR-03 |
+| New: security parity across profiles, required tags, demo teardown | NFR-44, NFR-45, NFR-46 |
+
+No existing ID changed. See `docs/architecture/hld.md` v0.3, section 7.3.
