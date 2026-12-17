@@ -2,20 +2,21 @@
 
 | Field | Value |
 | --- | --- |
-| Version | v1.0, 2026-12-16 |
+| Version | v1.1, 2026-12-17 |
 | Project | Designed for production, built by me, deployed on demand for demonstration |
 | Owner | Enterprise Architect (Claude). Decisions are ratified by Loic Djamen, founder |
-| Scope | Every service in the production design (`docs/architecture/hld.md` v0.3). Every profile uses the same service; profiles change only sizes and counts (HLD 7.3) |
+| Scope | Every service in the production design (`docs/architecture/hld.md` v0.4). Every profile uses the same service; profiles change only sizes and counts (HLD 7.3) |
 
 **Change history**
 
 | Version | Date | Change |
 | --- | --- | --- |
 | v1.0 | 2026-12-16 | First version: ADR-01 to ADR-26, taken from the HLD and the decisions log. No new technology |
+| v1.1 | 2026-12-17 | ADR-03 changed to Amazon EKS (founder's request, HD-9). New ADR-27 to ADR-34 for the Kubernetes platform. ADR-15 Bedrock: in the design, build deferred (HD-10) |
 
 **Status:**
 - **Agreed:** the founder decided it (see `docs/decisions.md`).
-- **Proposed:** in the HLD, pending ratification (HD-1 to HD-6).
+- **Proposed:** in the HLD, pending ratification (HD-1 to HD-6, HD-11).
 
 Each record says why the service is there. This is the interview answer to "why did you use X?".
 
@@ -23,7 +24,7 @@ Each record says why the service is there. This is the interview answer to "why 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ADR-01 | AWS (approved cloud), region us-east-1 | One approved boundary for all data | AWS, in us-east-1: close to both states, with wide Bedrock model choice | Azure (the earlier choice) | One vendor to secure; needs regional failover thinking later | Agreed (AWS, 2026-12-16); region Proposed (HD-6) | Decision 2026-12-16, HD-6 |
 | ADR-02 | AWS Organizations (management account plus one workload account) | Spend controls; the Bedrock AI budget block can only be set from a management account | Management account for billing and budgets only; one workload account for the app | Per-state accounts (stronger, costlier; later step) | Account-level separation is not used yet; per-state roles, keys, databases and buckets carry the separation | Proposed (HD-6) | HLD 7.2 |
-| ADR-03 | Amazon ECS on AWS Fargate | Run the containers without servers to patch | One service and one IAM task role per component and per state; the same images as the local profile | Amazon EKS (more to operate); AWS App Runner | IAM policies must keep the state roles apart; tested by X-ORG and a policy check | Proposed (HD-4) | HD-1, AP-01 |
+| ADR-03 | Amazon EKS (was Amazon ECS on AWS Fargate until v1.1) | Run the containers, with separation per state visible in the platform | One cluster per AWS account; managed node groups `shared`, `maryland`, `virginia` (taints); a namespace per state; one Kubernetes service account and EKS Pod Identity role per component and per state; default-deny NetworkPolicies; private API endpoint; the same images as the local profile | Amazon ECS on Fargate (the v1.0 choice: simpler, no nodes); AWS Lambda | Nodes and add-ons need upgrades; $0.10 an hour for the control plane; stay in standard support (extended support costs 6 times as much) | Agreed (2026-12-17, HD-9) | SR-5, SR-13, HLD 7.2 |
 | ADR-04 | Amazon ECR | A private registry for the images | Private repositories with image scanning on push | Docker Hub (public by default) | Image tags must be immutable | Proposed (HD-4) | SR-16 |
 | ADR-05 | Amazon RDS for PostgreSQL, one instance per state plus identity | Separate databases per state (SR-5) with backups | Three instances; each state API reaches only its own | One instance with three databases (cheaper, weaker) | Three instances cost more; the same layout in every profile (AP-04) | Proposed (HD-4); layout agreed 2026-12-16 | SR-5, SR-13 |
 | ADR-06 | Amazon S3 for documents, one bucket per state | Store uploads separately per state; signed short-lived downloads | Private buckets, Block Public Access, SSE-KMS with the state key, presigned URLs from a separate origin | Amazon EFS (no signed links) | Presigned URL lifetime must stay at 5 minutes | Proposed (HD-4) | SR-1, FR-14, FR-15 |
@@ -32,10 +33,10 @@ Each record says why the service is there. This is the interview answer to "why 
 | ADR-09 | AWS WAF | Block common web attacks and rate-limit sign-in | Managed rule groups plus rate-based rules on CloudFront and the ALB, in every profile | None at the edge (not acceptable) | Rules need tuning to avoid blocking real users | Proposed (HD-4) | SR-2, NFR-32 |
 | ADR-10 | AWS Certificate Manager | TLS certificates | Managed certificates with automatic renewal | Manual certificates | None significant | Proposed (HD-4) | NFR-35 |
 | ADR-11 | AWS KMS, one customer-managed key per state | Per-state encryption, so a restore can't mix states | Separate keys for each state's database, bucket and backups | AWS-managed keys | Key policies and rotation need a written process; 7-day minimum deletion wait | Proposed (HD-4) | SR-5, SR-13, NFR-36 |
-| ADR-12 | AWS Secrets Manager plus IAM task roles | No secrets in code; least privilege | Database passwords and signing keys in Secrets Manager; services use task roles, never access keys | Parameters in environment files | Each secret costs a little per month | Proposed (HD-4); no long-lived keys agreed 2026-12-16 | Rule 5 |
+| ADR-12 | AWS Secrets Manager plus EKS Pod Identity roles | No secrets in code; least privilege | Database passwords and signing keys in Secrets Manager; pods use EKS Pod Identity roles, never access keys | Parameters in environment files | Each secret costs a little per month | Proposed (HD-4); no long-lived keys agreed 2026-12-16 | Rule 5 |
 | ADR-13 | Amazon Cognito staff user pool | Staff sign-in with MFA; one place to disable a leaver | MFA required, self-sign-up off; a separate free pool for the local profile | Microsoft Entra ID (the earlier choice) | The founder's own AWS root user also needs MFA | **Agreed (2026-12-16)** | FR-19, FR-20, SR-3 |
 | ADR-14 | Our auth service (FastAPI) for veterans and partners | Veteran and partner sign-in per agreed rules (Argon2, lockout, one session); signed internal tokens | Built into the platform; issues 5-minute tokens checked by each state API | Cognito for veterans too (not agreed) | We own its security tests | Agreed (FR-04 to FR-07); tokens Proposed (HD-3) | SR-2, AP-03 |
-| ADR-15 | Amazon Bedrock (plus Bedrock Guardrails as an extra layer) | The general-help chatbot | Called through a VPC endpoint with the chatbot's task role; our redaction, filter, cap and kill switch stay the control | Azure AI Foundry (the earlier choice) | Guardrails don't replace our filter (firm rule 1) | **Agreed (2026-12-16)** | FR-17, SR-6 |
+| ADR-15 | Amazon Bedrock (plus Bedrock Guardrails as an extra layer) | The general-help chatbot | Called through a VPC endpoint with the chatbot's Pod Identity role; our redaction, filter, cap and kill switch stay the control | Azure AI Foundry (the earlier choice) | Guardrails don't replace our filter (firm rule 1) | **Agreed (2026-12-16)**; in the design, build deferred (2026-12-17, HD-10) | FR-17, SR-6 |
 | ADR-16 | Amazon SES | Contentless notification email | A verified neutral sending domain; sandbox in the demo profile | A third-party email API | Leaving sandbox needs an AWS request | Proposed (HD-4) | FR-16, SR-14 |
 | ADR-17 | ClamAV (container) | Malware scan before any upload is reachable | A stateless scanner service; stores nothing (AP-02) | Amazon GuardDuty Malware Protection for S3 | Signature updates must be monitored | Agreed (project rule 3); shared use Proposed (HD-2) | SR-1, NFR-23 |
 | ADR-18 | Amazon CloudWatch Logs and alarms | The JSON security log, the audit trail and alerting | One log group (no veteran data), 12-month retention, alarms D01 to D13 | A SIEM (more cost) | Alarm tuning needed | Proposed (HD-4) | SR-8, FR-36, NFR-33 |
@@ -47,3 +48,11 @@ Each record says why the service is there. This is the interview answer to "why 
 | ADR-24 | Terraform | One set of modules for every AWS profile | Modules plus `production`, `demo` and `showcase` tfvars; security fixed inside the modules | Console clicks (not repeatable) | State files must be stored securely | Agreed (HD-8, 2026-12-16) | NFR-44 to NFR-46 |
 | ADR-25 | GitHub Actions with OIDC to AWS | CI checks and, later, deploys without stored keys | Short-lived role credentials; `validate` and scans on every PR; never `apply` from CI without the founder's go | Stored access keys (not acceptable) | Needs B1 and B2 first | Proposed | SR-16 |
 | ADR-26 | Docker Compose (local profile) | Build and test for free on a laptop | The same images; three Postgres containers; real Cognito and Bedrock | Local Kubernetes | Some mechanisms differ (HLD 7.1) | Agreed (2026-11-16; three containers 2026-12-16) | HLD 7.1 |
+| ADR-27 | Kubernetes NetworkPolicies (default deny) | Stop any pod reaching another state's services | Deny all in each namespace, then allow only named flows from the interface catalog (I-01 to I-12); enforced by the VPC CNI network policy agent | Security groups for pods only | Each new flow needs a policy; tested in CI on kind | Agreed (2026-12-17, HD-9) | SR-5, NFR-05 |
+| ADR-28 | EKS Pod Identity | AWS access for pods without keys, scoped per state | One IAM role per service account; a Maryland role can't read Virginia's secret, key or bucket | IRSA (works, more setup); node instance roles (too wide) | Needs the Pod Identity Agent add-on | Agreed (2026-12-17, HD-9) | SR-5, SR-9, ADR-12 |
+| ADR-29 | Helm charts | Package each service for EKS once, sized per profile by values files | One chart per service; values for `demo` and `production`; security settings (non-root, read-only root file system, no privilege escalation) fixed in templates, never in values | Plain manifests; Kustomize | Charts need tests; installed on kind in CI | Proposed (HD-11) | AP-04, NFR-44 |
+| ADR-30 | Kyverno admission policies | Stop an unsafe pod before it starts | Only signed images from our ECR; no privileged pods; a state's pods only in its own namespace and node group; required tags and labels | Pod Security Admission alone (no image or placement rules); OPA Gatekeeper | Policies must be tested in CI so they don't block good deploys | Proposed (HD-11) | SR-16, SR-5 |
+| ADR-31 | Secrets Store CSI Driver (AWS provider) | Get Secrets Manager values into pods without Kubernetes Secrets in Git | Mounted as files at start; rotation picked up on restart | External Secrets Operator; plain Kubernetes Secrets | One more add-on | Proposed (HD-11) | SR-9, ADR-12 |
+| ADR-32 | AWS Load Balancer Controller | Create the ALB from a Kubernetes Ingress, with WAF attached | Ingress annotations name the WAF web ACL and the ACM certificate | NGINX ingress behind an NLB | The controller needs its own scoped role | Proposed (HD-11) | ADR-08, NFR-35 |
+| ADR-33 | Argo CD (GitOps), optional | Show exactly what runs, from Git | Watches the Helm values in the repo; sync only for the demo, with the founder's go | Deploy from GitHub Actions only | Another add-on to secure (SSO, no public UI) | Proposed (HD-11) | SR-16 |
+| ADR-34 | cosign image signing | Prove each running image came from our CI | GitHub Actions signs with a keyless OIDC identity; Kyverno checks the signature | No signing | Signing must not be skipped on any build | Proposed (HD-11) | SR-16, SLSA |
