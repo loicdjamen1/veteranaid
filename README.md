@@ -1,5 +1,7 @@
 # VeteranAid
 
+**Designed for production, built by me, deployed on demand for demonstration.**
+
 > VeteranAid is a fictional company. Its customers, people and figures are invented for this project. Real organisations are named only as competitors or as the source of real-world rules (DOL, state veterans' departments). All data in this repository is fake.
 
 **VeteranAid helps low-income veterans who are homeless or about to lose their home get the benefits they have earned, so they can keep or find a stable home.**
@@ -45,7 +47,7 @@ Rules that follow from this:
 - A veteran's records and uploads are visible only to that veteran and their own assigned caseworker (security requirement SR-1).
 - Every upload is untrusted input: type-checked by content, malware-scanned and served only as a download.
 - Veteran data is never sent to the AI platform in identifiable form and never used to train models.
-- **Fake seed data only.** Fictional veterans and documents marked SAMPLE, in every environment except production. Real data is never copied here.
+- **Fake seed data only.** Fictional veterans and documents marked SAMPLE, in every environment (local, demo, showcase and production). Real data is never copied here.
 - Secrets live only in `.env` locally, which is git-ignored, and gitleaks blocks commits that contain them.
 
 ## Stack (planned)
@@ -64,7 +66,11 @@ Security events are written as one JSON object per line to stdout and `logs/secu
 
 ## Status
 
-Plan phase. No application code yet. The design and decisions are in [`docs/`](docs/) and in Confluence.
+Designed for production, built by me, deployed on demand for demonstration. No application code yet.
+
+- **One architecture:** the production design is in [`docs/architecture/`](docs/architecture/): the HLD, the data flow diagrams (`dfd.drawio`, which supersedes the older `docs/architecture.drawio`) and an ADR for every service.
+- **Four profiles, same security:** production (documented, not run), demo (created before a demo, destroyed after), showcase (static site plus a recorded walkthrough, always on) and local (laptop). They differ only by configuration. Security never differs.
+- **Decisions and requirements:** [`docs/decisions.md`](docs/decisions.md) and [`docs/requirements.md`](docs/requirements.md). Also in Confluence.
 
 ## Setup
 
