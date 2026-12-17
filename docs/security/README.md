@@ -56,7 +56,7 @@ Design can continue. **Nothing may be built until fixes B1 to B6 are done.** No 
 | OWASP Top 10 for LLM Applications (2025), MITRE ATLAS | Yes | Chatbot |
 | NIST AI RMF and Generative AI Profile (AI 600-1) | Yes | Chatbot governance |
 | NIST SSDF (SP 800-218) and SP 800-218A, OWASP SAMM, SLSA, SBOM | Yes | Delivery (SR-16) |
-| Microsoft cloud security benchmark, CIS benchmarks | Yes, at deployment | Once the HLD names the Azure services |
+| AWS Foundational Security Best Practices, CIS AWS Foundations Benchmark | Yes, at deployment | The HLD names the AWS services (v0.2) |
 | ISO/IEC 42001, ISO/IEC 23894, UK AI code of practice, Google SAIF, CSA AI Controls Matrix | Cross-check only | No certification goal |
 | EU AI Act | **No** | US-only service with no EU users. Re-check if that changes |
 | OWASP MASVS | **No** | No mobile app in release one |

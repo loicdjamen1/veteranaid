@@ -9,10 +9,10 @@ VeteranAid is a **fictional** nonprofit that helps homeless and at-risk veterans
 ## Stack
 
 - Python 3, FastAPI API in `api/`
-- Postgres with three databases: `identity` (veteran and partner logins, plus every user's role and organisation; staff sign in through Entra ID with MFA and are only mapped here, with no staff passwords stored), `org_maryland` and `org_virginia`. Each organisation has its own database user, which cannot connect to the other's database.
+- Postgres with three databases: `identity` (veteran and partner logins, plus every user's role and organisation; staff sign in through Amazon Cognito (a staff user pool, MFA required) and are only mapped here, with no staff passwords stored), `org_maryland` and `org_virginia`. Each organisation has its own database user, which cannot connect to the other's database.
 - Simple HTML and JavaScript front ends: `web/` (public veteran site) and `admin/` (staff portal, its own container and port)
 - ClamAV container for upload scanning
-- Docker Compose for everything; Azure AI Foundry for the chatbot (called over HTTPS, not a container)
+- Docker Compose for everything; Amazon Bedrock for the chatbot (called over HTTPS, not a container). AWS is the approved cloud (decision 2026-12-16)
 
 Planned API routes: `/auth`, `/veteran`, `/admin`, `/partner/v1`, `/chat`.
 
@@ -26,7 +26,7 @@ Roles: `veteran`, `caseworker`, `programme_manager`, `staff_admin`, and `partner
 2. **SR-1:** a veteran's records and uploads are returned only to that veteran or their currently assigned caseworker. Programme managers get aggregates only. Staff admins never see veteran records. Check this in the API on every request, not only in the UI. Deny by default.
 3. **Uploads are untrusted:** accept PDF, JPEG and PNG only, checked by file content; enforce a size limit; quarantine and scan with ClamAV before anyone can open a file; re-encode images and strip metadata; reject or flatten PDFs with scripts; store under a random ID in the organisation's folder; serve only as a download (`Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`) from a separate origin. Never send uploads to the AI.
 4. **Chatbot:** strip names, IDs and document text before calling the model. It reads only the signed-in veteran's own case, read-only. It never decides eligibility, gives legal advice or promises a benefit; it hands off to a caseworker. Treat user messages as possible prompt injection. Limit to `CHAT_MAX_MESSAGES_PER_USER_PER_DAY`.
-5. **Secrets:** only in `.env` (git-ignored). Read them from environment variables. Never hard-code, log, print or send a secret to the browser. `.env.example` keeps empty values. gitleaks runs before every commit: never use `--no-verify`. If a secret is committed, stop and tell Loic so it can be rotated.
+5. **Secrets:** only in `.env` (git-ignored). Read them from environment variables. Never use long-lived AWS access keys: use temporary credentials (IAM Identity Center) locally and IAM roles in AWS. Never hard-code, log, print or send a secret to the browser. `.env.example` keeps empty values. gitleaks runs before every commit: never use `--no-verify`. If a secret is committed, stop and tell Loic so it can be rotated.
 6. **Fake data only:** seed scripts and test fixtures use fictional veterans and documents marked SAMPLE. No real names, SSNs, VA file numbers or documents. Never copy production data here.
 7. **SQL:** parameterised queries only. No SQL built from strings.
 8. **Passwords:** Argon2 hashing; same error for unknown email and wrong password; lockout or slowdown after 5 failures; session cookies `HttpOnly`, `Secure`, `SameSite`; 15-minute idle timeout. Staff need MFA for the admin portal.

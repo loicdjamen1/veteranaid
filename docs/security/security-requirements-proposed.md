@@ -12,7 +12,7 @@ Each record test includes:
 | --- | --- | --- | --- |
 | SR-1 (VAID-16) | Name the PM exceptions: the intake queue (case ID, created date, county, referral source) and duplicate case-ID pairs only. Fake data in every environment. Replace the open question with "Cover by reassignment only". The chatbot reads no case data in release one. | Aligns with the agreed requirements; no unwritten exceptions. | C01, C03 to C05 |
 | SR-2 (VAID-17) | Add: one active session per veteran (FR-38), CSRF protection and strict security headers on the veteran site, a 15-minute lockout. | Shared computers; forms on the public site. | C24 |
-| SR-3 (VAID-18) | Staff sign in only through Entra ID. MFA is enforced by Entra conditional access. No staff passwords are stored by us. Staff without a role and organization mapping are refused. | One identity per person; leavers are disabled in one place. | C06 |
+| SR-3 (VAID-18) | Staff sign in only through Amazon Cognito (a staff user pool with MFA required). No staff passwords are stored by us. Staff without a role and organization mapping are refused. | One identity per person; leavers are disabled in one place. | C06 |
 | SR-4 (VAID-19) | Add the staff admin limits: exact-email lookup, status only, no records (FR-32). PMs can't assign themselves (they have no caseworker role). | Separation of duties. | C14 |
 | SR-5 (VAID-20) | Extend "never mix" to backups, caches, search indexes, exports and email. Per-state encryption keys. | Every copy of the data is a path. | C19 |
 | SR-6 (VAID-21) | No case data in release one. Cap of 20 messages. Our own output filter for eligibility, legal and promise language, with a fixed handoff reply. Kill switch (SR-15). Transcripts kept 30 days, readable by the security engineer only. | Firm rule 1: the model's refusal is not a control. | C01, C02, C17 |
@@ -61,7 +61,7 @@ Each record test includes:
 ### SR-13: Backups per organization
 - **Statement:** The system must back up the identity database and each organization's database and file store separately, encrypted with that organization's key, and restore each one separately.
 - **Why:** A mixed or wrong restore is a cross-state exposure.
-- **Standard:** NIST CSF PR.DS. The Microsoft cloud security benchmark (backup and recovery).
+- **Standard:** NIST CSF PR.DS. AWS Backup best practices and the AWS Foundational Security Best Practices (backup and recovery).
 - **Tests:** in the quarterly drill, restore Maryland only, then run X-ORG and confirm the Virginia data is untouched.
 - **Done when:** the first drill is recorded.
 

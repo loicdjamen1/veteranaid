@@ -15,7 +15,7 @@ Veterans pay nothing. The work is funded by federal grants, mainly the Supportiv
 - **Public website with login.** Veterans start a case, upload documents, track their claim and chat.
 - **Admin portal for staff.** A separate site where caseworkers check eligibility and manage cases, and programme managers produce grant reports.
 - **Public partner API.** Referral partners such as housing nonprofits submit referrals and check their status.
-- **AI chatbot** on Azure AI Foundry. It answers questions at any hour and hands off to a caseworker. It never decides eligibility, gives legal advice or promises a benefit.
+- **AI chatbot** on Amazon Bedrock. It answers questions at any hour and hands off to a caseworker. It never decides eligibility, gives legal advice or promises a benefit.
 
 ## Who uses it
 
@@ -38,7 +38,7 @@ There are two customer organisations, VeteranAid Maryland and VeteranAid Virgini
 | Uploaded documents: DD-214s, IDs, pay stubs, leases, eviction notices | Some of the most sensitive documents anyone holds |
 | Medical letters | Health information |
 | Caseworker notes and chatbot transcripts | Free text that can contain anything a veteran said |
-| Passwords, session tokens, partner API keys, the Azure AI key | Give access to everything above |
+| Passwords, session tokens, partner API keys, AWS credentials | Give access to everything above |
 
 Rules that follow from this:
 
@@ -81,4 +81,10 @@ If gitleaks blocks a commit, remove the secret and rotate it. Do not bypass the 
 
 ## Chatbot spending limit
 
-The chatbot runs in our own Azure subscription. Azure only offers a hard spending limit on credit-based subscriptions (such as the free account or a Visual Studio subscription), so we use one of those with the limit left on. On pay-as-you-go, budgets only send alerts: set a monthly budget with alerts, a low tokens-per-minute quota on the model deployment and a per-user daily message cap in the API.
+The chatbot runs on Amazon Bedrock in our own AWS account (decision 2026-12-16). Three controls keep spending capped:
+
+- An AWS spend limit on the workload account.
+- An AWS AI budget, set from the management account, that blocks new Bedrock usage when it reaches its cap.
+- A per-veteran daily message cap in the API, which acts at once, because billing data can lag.
+
+Budget alerts at 50%, 80% and 100% warn before the caps are reached. Locally, use temporary credentials from AWS IAM Identity Center; never put long-lived AWS access keys in `.env`.
