@@ -1,6 +1,6 @@
 # Security requirements: proposed changes (v0.1)
 
-Status: **Proposed**, 2026-12-01. Nothing here replaces the Confluence page or the Jira tickets until the founder agrees. After agreement, the Confluence page and VAID-16 to VAID-24 are updated, and new tickets are drafted for SR-10 to SR-17 (design before create).
+Status: **Proposed**, 2026-12-01; SR-18 added 2026-12-16. Nothing here replaces the Confluence page or the Jira tickets until the founder agrees. After agreement, the Confluence page and VAID-16 to VAID-24 are updated, and new tickets are drafted for SR-10 to SR-17 (design before create).
 
 Each record test includes:
 - **X-ORG:** the other organization gets "not found", and access_denied is logged with reason wrong_org.
@@ -102,3 +102,13 @@ Each record test includes:
 - **Standard:** NIST Privacy Framework. LINDDUN.
 - **Tests:** a manual check that the PIA exists and is approved before the related tickets move to In Progress.
 - **Done when:** both PIAs are approved by the founder.
+
+### SR-18: Security parity across profiles
+- **Statement:** The system must run the same security controls in every profile that runs the application (local, demo, production): authentication and MFA, authorization, customer separation, encryption, audit logging, least privilege and secrets handling. Security settings are constants in code and Terraform modules, never per-profile settings. The only allowed differences are the local mechanisms listed in HLD 7.1.
+- **Why:** A demo that is weaker than production proves nothing, and a switched-off control tends to stay switched off.
+- **Standard:** NIST SSDF PW.9 (secure defaults). NIST CSF PR.PS. OWASP ASVS L2 (Configuration).
+- **Tests:**
+  - the parity smoke test (demo plan S1 to S10) passes in local and demo;
+  - a CI check fails if security code reads `APP_ENV`;
+  - a policy scan finds no security setting exposed as a Terraform variable.
+- **Done when:** all three tests run in CI or in the demo run log.

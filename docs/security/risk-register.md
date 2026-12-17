@@ -31,5 +31,7 @@ Risk appetite (Company story): **zero tolerance** for cross-state exposure, vete
 | R20 | SSNs are stored and then breached | 3 | 5 | 15 | Founder | **Avoid:** don't collect SSNs; mask VA file numbers (C34) | 1×4 = 4 | ☐ |
 | R21 | Veteran data is sent to an HMIS without defined controls | 3 | 4 | 12 | Founder | **Reduce:** define the interface per state, PIA, audit each export (C35) | 2×3 = 6 | ☐ |
 | R22 | The GitHub account (and possibly Atlassian and AWS) has no second factor | 3 | 5 | 15 | Founder | **Reduce:** 2FA with a passkey on all three accounts (verify first) | 1×5 = 5 | ☐ |
+| R23 | The demo or local profile drifts weaker than production (a control switched off "just for the demo") | 2 | 4 | 8 | Founder | **Reduce:** AP-04, SR-18, CLAUDE.md profiles rule, CI parity checks | 1×4 = 4 | ☐ |
+| R24 | Demo resources are left running after teardown and run up cost | 3 | 2 | 6 | Founder | **Reduce:** `make demo-down` with the leftover check (NFR-46), $25 budget alerts and spend limit, D13 | 1×2 = 2 | ☐ |
 
 Sign-off: ____________________ (Loic Djamen, founder)   Date: __________

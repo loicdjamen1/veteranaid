@@ -54,6 +54,9 @@ Where tests run:
 | GitHub: installed apps, deploy keys, webhooks, Actions secrets | Only approved apps; each key, hook and secret has a recorded reason |
 | GitHub: secret scanning, push protection, Dependabot alerts and updates | All on |
 | GitHub, Atlassian, AWS accounts (including the AWS root user) | 2FA or MFA on (passkey preferred) |
+| Security parity across profiles (SR-18, NFR-44) | The parity smoke test passes in local and demo; no security code reads `APP_ENV`; no security setting is a Terraform variable |
+| Required tags (NFR-45) | 0 untagged resources in every Terraform plan and in the demo account |
+| Demo teardown (NFR-46) | 0 billable resources tagged `Environment=demo` within 1 hour of `make demo-down` |
 | Confluence: space permissions and apps | Named users only once others join; only approved apps |
 | Jira: project access, assignees, status | Private once others join; every SR ticket has an owner; statuses true |
 | One API container per state (after B6) | The Maryland container has no Virginia credentials or mounts (test: inspect environment and mounts) |

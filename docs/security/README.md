@@ -40,11 +40,11 @@ Design can continue. **Nothing may be built until fixes B1 to B6 are done.** No 
 | --- | --- |
 | `principles.md` | 12 security principles for the enterprise architect's Preliminary phase |
 | `challenge-log.md` | 41 challenges across GitHub, Jira, Confluence, requirements and architecture, with attacker stories |
-| `security-requirements-proposed.md` | Amended SR-1 to SR-9 and new SR-10 to SR-17, each mapped to a standard with tests. **Proposed** until the founder agrees |
+| `security-requirements-proposed.md` | Amended SR-1 to SR-9 and new SR-10 to SR-18 (SR-18 security parity, added 2026-12-16), each mapped to a standard with tests. **Proposed** until the founder agrees |
 | `threat-model.md` | The four questions, STRIDE per trust boundary, LINDDUN, ranking, and attack trees for the top 3 |
 | `test-plan.md` | Every security test: type, where it runs, pass criterion. Scans and pen tests listed separately |
-| `risk-register.md` | 22 risks scored 1 to 25, with recommended treatment. **Founder sign-off column empty** |
-| `detection-and-response.md` | 12 detection rules, 6 incident playbooks and the AI kill switch |
+| `risk-register.md` | 24 risks scored 1 to 25 (R23 and R24 added 2026-12-16), with recommended treatment. **Founder sign-off column empty** |
+| `detection-and-response.md` | 13 detection rules (D13 added 2026-12-16), 6 incident playbooks and the AI kill switch |
 
 ## Frameworks: applicability record
 
