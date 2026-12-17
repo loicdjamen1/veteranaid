@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Version | v2.5, 2026-12-17 (chatbot reads the veteran's own case status; success metric) |
+| Version | v2.6, 2026-12-17 (chat transcript retention 30 days; architecture v2) |
 | Source | Product requirements draft v2 (Claude project doc `2026-12-01_veteranaid-product-requirements_v2`), plus the security rules in CLAUDE.md |
 | Owner | Product Owner (Claude). Ratified by Loic Djamen, founder |
 | Next reviews | Enterprise architect, then secure design (AI Security Engineer) |
@@ -246,5 +246,14 @@ No existing ID changed. See `docs/architecture/hld.md` v0.3, section 7.3.
 | AS-09 changed: the chatbot may read the signed-in veteran's own case status only, through one read-only tool that uses the veteran's own token. It was "reads no case data" | AS-09 (product requirements v2), FR-17 |
 | New: success metric | AS-58 |
 | One term for Maryland and Virginia: "organization"; US English everywhere | All (applied in the presentation pass) |
+
+No existing ID changed or removed.
+
+## Changes in v2.6 (founder decisions, agreed 2026-12-17)
+
+| Change | Rows |
+| --- | --- |
+| Chat transcript retention is 30 days, readable only by the security engineer (FR-17 already says so). AS-08 keeps 3 years for case records; its 90-day transcript value is replaced | AS-08 (product requirements v2), FR-17 |
+| Architecture v2 is the design of record: `docs/architecture/v2/architecture-v2.md` | All |
 
 No existing ID changed or removed.
