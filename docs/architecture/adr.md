@@ -16,7 +16,7 @@
 
 **Status:**
 - **Agreed:** the founder decided it (see `docs/decisions.md`).
-- **Proposed:** in the HLD, pending ratification (HD-1 to HD-6, HD-11).
+- **Proposed:** in the HLD, pending ratification (HD-1 to HD-6; HD-11, EKS platform guardrails).
 
 Each record says why the service is there. This is the interview answer to "why did you use X?".
 
