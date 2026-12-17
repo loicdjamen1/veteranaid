@@ -1,9 +1,9 @@
-# VeteranAid high-level design (HLD) v0.3
+# VeteranAid high-level design (HLD) v0.4
 
 | Field | Value |
 | --- | --- |
-| Date | 2026-12-16 |
-| Status | **Draft for review (v0.3).** Design choices marked *pending ratification* wait for the founder |
+| Date | 2026-12-17 |
+| Status | **Draft for review (v0.4).** Design choices marked *pending ratification* wait for the founder |
 | Project | Designed for production, built by me, deployed on demand for demonstration |
 | Rule | **Design for production, deploy on demand.** One architecture and one codebase describe the full production system. Profiles differ only by configuration. Security never differs between profiles (AP-04, section 7.3) |
 | Author | Enterprise Architect (Claude, skill togaf-enterprise-architect): Phase C (data, applications) and Phase D (technology), light pass |
@@ -19,6 +19,7 @@
 | v0.1 | 2026-12-16 | First draft (Azure target) |
 | v0.2 | 2026-12-16 | Moved to AWS: Cognito for staff, Bedrock, SES, ECS on Fargate (decision 2026-12-16) |
 | v0.3 | 2026-12-16 | Design for production, deploy on demand: one production architecture with four profiles (7.3); AP-04 security parity; local profile uses three Postgres containers and a Cognito staff pool; HD-7 static sites on CloudFront with private S3; HD-8 profiles; cost, tags, budget and teardown (7.4); demo plan and ADRs linked. Agreed items unchanged except where noted |
+| v0.4 | 2026-12-17 | Compute moves from ECS on Fargate to **Amazon EKS** (HD-9, founder's request): node groups and namespaces per state, EKS Pod Identity, NetworkPolicies, Kyverno, Helm, signed images (HD-11); new `eks_cluster` module; costs updated. Bedrock and the chatbot LLM stay in the design; building the chatbot is deferred (HD-10). Only the demo profile is deployed |
 
 **Tailoring:** this is a small project (one product, one team, one decision owner), so the ADM is done as a light pass. Phases C and D are covered here. The gap list and roadmap (Phases E and F) are short, at the end.
 
@@ -180,8 +181,8 @@ A routing bug alone can't expose the other state, because the state API holds ne
 | I-06 | 5.x | Own DB | Records | Postgres over TLS | That state's DB user | - |
 | I-07 | 5.x | 6.0 | File bytes | clamd stream (internal network) | Network policy | - |
 | I-08 | 5.x | 9.0 | Template ID, address | HTTPS (internal) | Service identity | - |
-| I-09 | 9.0 | Amazon SES | Fixed text, address | TLS API | IAM task role | - |
-| I-10 | 7.0 | Amazon Bedrock | Redacted text | HTTPS via VPC interface endpoint | IAM task role (no API key in AWS) | 20 messages per veteran per day |
+| I-09 | 9.0 | Amazon SES | Fixed text, address | TLS API | EKS Pod Identity role | - |
+| I-10 | 7.0 | Amazon Bedrock | Redacted text | HTTPS via VPC interface endpoint | EKS Pod Identity role (no API key in AWS) | 20 messages per veteran per day |
 | I-11 | 7.0 | 5.x via the edge | Handoff flag, transcript | HTTPS (internal) | The veteran's token | - |
 | I-12 | All | 10.0 | JSON events | stdout | - | - |
 
@@ -208,6 +209,8 @@ The same services and security as production, on a laptop. It runs the same imag
 
 This replaces today's single `api` service and single `uploads` volume, which challenge C37 and must-fix B6 flagged.
 
+**Kubernetes manifests locally:** CI also installs the Helm charts on a free local Kubernetes cluster (kind), so the manifests, NetworkPolicies and Kyverno policies are tested without AWS. Day-to-day development stays on Docker Compose.
+
 **Staff sign-in locally:** a real Amazon Cognito staff user pool for the local profile (free tier), with MFA required. There is no mock login, so the sign-in code path is the same as production.
 
 **Same control, different mechanism (agreed 2026-12-16):** these are the only local differences, and the control stays the same:
@@ -215,7 +218,7 @@ This replaces today's single `api` service and single `uploads` volume, which ch
 | Control | Production and demo | Local | Condition |
 | --- | --- | --- | --- |
 | Encryption at rest | AWS KMS (per-state keys) | Full-disk encryption on the laptop | Disk encryption must be on; fake data only |
-| Secrets | AWS Secrets Manager plus IAM task roles | `.env` (git-ignored, gitleaks), temporary AWS credentials | Never committed, logged or sent to a browser |
+| Secrets | AWS Secrets Manager plus EKS Pod Identity roles | `.env` (git-ignored, gitleaks), temporary AWS credentials | Never committed, logged or sent to a browser |
 | Email | Amazon SES | A local mail catcher | Same fixed templates and the same template tests |
 
 **Changes needed in repo files** (Claude Code, after ratification): `docker-compose.yml`, `.env.example` (split the secrets per state and set the chat cap to 20), and CLAUDE.md (stack and rule 4).
@@ -230,19 +233,20 @@ This replaces today's single `api` service and single `uploads` volume, which ch
 
 | Need | Choice | Why it fits | Alternatives | Risk |
 | --- | --- | --- | --- | --- |
-| Run containers | Amazon ECS on AWS Fargate: one cluster, a separate service and task role per component and per state | Runs the same images as Compose; no servers to patch. **Each task role grants access only to its own state's database secret, KMS key and bucket** | Amazon EKS (too much to operate); AWS App Runner | IAM policies must keep the state roles apart; the X-ORG test plus a policy check enforce it |
+| Run containers (HD-9) | **Amazon EKS:** one cluster per AWS account, with managed node groups `shared`, `maryland` and `virginia`. Each state's pods run only in that state's namespace and on that state's nodes (taints and tolerations). Each workload has its own Kubernetes service account, mapped by **EKS Pod Identity** to an IAM role that reaches only its own state's database secret, KMS key and bucket. NetworkPolicies deny by default, so no Maryland pod can reach a Virginia service. The cluster API endpoint is private | The same container images as the local profile. Separation shows at three levels: namespace, node group and IAM role (AP-01, SP-05). Kubernetes is the platform most employers run | Amazon ECS on Fargate (v0.2 and v0.3; simpler); one shared node group (weaker) | More to operate (upgrades, add-ons). Keep the Kubernetes version in standard support, because extended support costs 6 times as much |
 | Databases | Amazon RDS for PostgreSQL: **one instance per state, plus one for identity** | Separate instances give separate admins, KMS keys, backups and restores (SR-13); automated backups with point-in-time restore | One instance with three databases (cheaper, weaker separation) | Three instances cost more; confirm against AS-57 |
-| Files | Amazon S3: **one bucket per state**, with `quarantine/` and `clean/` prefixes; Block Public Access on; SSE-KMS with the state key; short-lived presigned URLs for download | The S3 bucket domain is naturally a separate origin; bucket policies tie each bucket to one state's task role | Amazon EFS (no signed links) | Presigned URL lifetime must stay short (5 minutes) |
+| Files | Amazon S3: **one bucket per state**, with `quarantine/` and `clean/` prefixes; Block Public Access on; SSE-KMS with the state key; short-lived presigned URLs for download | The S3 bucket domain is naturally a separate origin; bucket policies tie each bucket to one state's Pod Identity role | Amazon EFS (no signed links) | Presigned URL lifetime must stay short (5 minutes) |
 | Malware scan | ClamAV container (as in Compose) | Same as the tested build; low cost | Amazon GuardDuty Malware Protection for S3 (managed, priced per GB scanned) | Signature updates must be monitored |
-| Keys and secrets | AWS KMS: **one customer-managed key per state**, plus one shared; AWS Secrets Manager for database passwords and signing keys; ECS task roles (no access keys) | Per-state keys make the backup and restore boundary real | AWS-managed keys | Key policies and rotation need a written process |
-| Edge | Application Load Balancer with AWS WAF (managed rule groups and rate-based rules); TLS certificates from AWS Certificate Manager | TLS, WAF and rate limits in front of every public host | Amazon CloudFront in front of the ALB | The ALB and WAF have fixed monthly costs; decide with AS-57 |
+| Keys and secrets | AWS KMS: **one customer-managed key per state**, plus one shared; AWS Secrets Manager for database passwords and signing keys, mounted into pods by the Secrets Store CSI Driver (AWS provider); EKS Pod Identity roles (no access keys) | Per-state keys make the backup and restore boundary real | AWS-managed keys; plain Kubernetes Secrets | Key policies and rotation need a written process |
+| Edge | Application Load Balancer created by the AWS Load Balancer Controller from a Kubernetes Ingress, with AWS WAF (managed rule groups and rate-based rules); TLS certificates from AWS Certificate Manager. It forwards to the in-cluster router (1.0), which picks the state API from the signed token | TLS, WAF and rate limits in front of the API | Amazon API Gateway | The ALB and WAF have fixed monthly costs while running |
 | Static sites (HD-7) | The website and admin portal are served by **Amazon CloudFront from a private S3 bucket** (Origin Access Control; Block Public Access on). An AWS WAF web ACL sits on CloudFront. The ALB serves the API only and accepts traffic only from CloudFront | No containers just to serve files; one front door with one WAF; the bucket is never public | Static containers behind the ALB (v0.2) | CloudFront cache rules and security headers must be set in the module |
 | Staff identity | Amazon Cognito: a **staff user pool** with MFA required and self-sign-up off; one pool per state is an option | One vendor; a leaver is disabled in one place (FR-19, FR-20) | Microsoft Entra ID (not chosen, 2026-12-16) | The founder's AWS root user also needs MFA (B1) |
-| AI | Amazon Bedrock, called through a VPC interface endpoint with the chatbot's task role. Amazon Bedrock Guardrails (prompt-attack and sensitive-information filters) as an extra layer | Bedrock doesn't store or log prompts and completions and doesn't use them for training | - | Guardrails are an extra layer, not the control (firm rule 1); our filter and cap stay |
+| AI (build deferred, HD-10) | Amazon Bedrock is the chatbot LLM. The chatbot service (7.0) calls it through a VPC interface endpoint with its Pod Identity role. Amazon Bedrock Guardrails (prompt-attack and sensitive-information filters) are an extra layer. **In the design now; the chatbot is built later** | Bedrock doesn't store or log prompts and completions and doesn't use them for training | - | Guardrails are an extra layer, not the control; our redaction, output filter and cap stay |
 | Email | Amazon SES, with a verified neutral sending domain | Inside the approved cloud; fixed text only | A third-party email API | SES starts in sandbox mode; leaving it needs an AWS request |
 | Logs and alerts | Amazon CloudWatch Logs (D10, 12-month retention, KMS-encrypted), metric filters and alarms for D01 to D12; AWS CloudTrail for AWS API activity; security engineer role only | Native, low effort | Amazon Security Lake or a SIEM (more capability, more cost) | Retention set to 365 days (NFR-33) |
 | Backups | AWS Backup: **one vault per state**, encrypted with that state's KMS key; RDS point-in-time restore | Per-state restore boundary (SR-13, NFR-39) | RDS snapshots only | The restore drill must run per state |
-| Build and deploy | GitHub Actions to Amazon ECR, then ECS, using GitHub OIDC with an IAM role (no stored AWS keys) | No long-lived deploy keys (SR-16) | - | Needs B1 and B2 first |
+| Build and deploy | GitHub Actions builds, scans, makes an SBOM for and signs each image (cosign) into Amazon ECR, using GitHub OIDC with an IAM role (no stored AWS keys). Helm charts deploy the images to EKS. Argo CD (GitOps) is proposed (HD-11). The demo is deployed only with the founder's go | No long-lived deploy keys (SR-16); every deployed image is signed and scanned | `kubectl apply` by hand | Needs B1 and B2 first |
+| Kubernetes platform (HD-11, *pending ratification*) | Add-ons managed by Terraform: AWS Load Balancer Controller, EKS Pod Identity Agent, Secrets Store CSI Driver (AWS provider), **Kyverno** admission policies (only signed images from our ECR; no privileged pods; a state's pods only in its own namespace and node group; required labels), **Argo CD** (GitOps, optional), and Kubernetes **CronJobs** in each state namespace for retention and the stale-claim flag | Policy as code stops an unsafe pod before it starts; GitOps shows exactly what runs | Pod Security Standards alone; deploys from GitHub Actions only | Each add-on needs upgrades; keep the list short |
 | Spend controls | An AWS spend limit on the workload account, an AWS AI budget that **blocks new Bedrock usage** at its cap (set from the management account), AWS Budgets alerts at 50%, 80% and 100%, and the 20-message cap in our code | Replaces Azure's credit-subscription spending limit; keeps project rule 4's "spending limit on" true | Budget alerts only (they don't stop spending) | Billing data can lag, so the in-code cap is the first line |
 
 **Profiles:** production, demo, showcase and local (section 7.3). **Fake data in all four** (NFR-40). **Account-wide S3 Block Public Access is on in every AWS account.**
@@ -254,7 +258,7 @@ One set of Terraform modules and one codebase. Each profile is a configuration f
 | Profile | Purpose | Where and when | What changes (configuration only) | Why | Risk accepted (never security) |
 | --- | --- | --- | --- | --- | --- |
 | production | The full design | Documented, `terraform plan` only; **not run** | Nothing: the reference values (2 tasks per service across 2 AZs, backups 35 days, all alarms) | It's the design | None |
-| demo | Live demonstration | One AWS workload account (HD-6), created by `make demo-up` before a demo and destroyed by `make demo-down` after; **only with the founder's go for that run** | 1 Availability Zone, 1 NAT gateway, 1 task per service, smallest instance sizes, backups kept 1 day, SES in sandbox (verified recipients only), Bedrock AI budget $5 | Cost: about $0.30 an hour instead of about $225 a month | Availability, RPO and RTO targets (NFR-01 to NFR-03) are not met. An AZ outage ends the demo; the fallback video covers it |
+| demo | Live demonstration | One AWS workload account (HD-6), created by `make demo-up` before a demo and destroyed by `make demo-down` after; **only with the founder's go for that run** | 1 Availability Zone, 1 NAT gateway, 1 replica per service, one small node per node group, smallest instance sizes, backups kept 1 day, SES in sandbox (verified recipients only), Bedrock AI budget $5 | Cost: about $0.45 an hour instead of about $420 a month | Availability, RPO and RTO targets (NFR-01 to NFR-03) are not met. An AZ outage ends the demo; the fallback video covers it |
 | showcase | Always-on public face | CloudFront flat-rate Free plan (WAF and DDoS included) with a private S3 bucket | Only the static site module: the website and admin pages show "Live demo offline" and link the recorded walkthrough. No backend, no data, no sign-in | Costs about $0 a month | No live functions; the video stands in for them |
 | local | Building and testing | A laptop, Docker Compose, free | Containers in place of managed services (section 7.1) | Free and fast | Same control, different mechanism for encryption at rest, secrets and email (section 7.1) |
 
@@ -269,7 +273,7 @@ One set of Terraform modules and one codebase. Each profile is a configuration f
 - the chatbot redaction, filter, cap and kill switch;
 - the JSON security log and the audit trail;
 - WAF rules;
-- least-privilege task roles;
+- least-privilege EKS Pod Identity roles, per-state namespaces and node groups, and default-deny NetworkPolicies;
 - secrets never in code.
 
 Showcase runs none of the app, and keeps the same TLS, headers, WAF and private bucket as production's static sites.
@@ -282,9 +286,10 @@ Showcase runs none of the app, and keeps the same TLS, headers, WAF and private 
 | `edge` | ALB, AWS WAF (API), ACM certificates | production, demo |
 | `static_site` | CloudFront, private S3 bucket, Origin Access Control, WAF, security headers | production, demo, showcase |
 | `identity` | Cognito staff pool (MFA required), auth service | production, demo |
-| `state_stack` | **Used once per state:** that state's ECS service and task role, RDS instance, S3 bucket, KMS key and backup vault | production, demo |
-| `chatbot` | ECS service, Bedrock endpoint and guardrail, kill switch setting | production, demo |
-| `notify`, `scanner` | ECS services for email (SES) and ClamAV | production, demo |
+| `eks_cluster` (new) | The EKS cluster, node groups `shared`, `maryland` and `virginia`, the add-ons and Kyverno policies (HD-11); private API endpoint; control-plane audit logs to CloudWatch | production, demo |
+| `state_stack` | **Used once per state:** that state's namespace, NetworkPolicies, service account and Pod Identity role, RDS instance, S3 bucket, KMS key and backup vault | production, demo |
+| `chatbot` | Kubernetes deployment, Bedrock endpoint and guardrail, kill switch setting (built later, HD-10) | production, demo |
+| `notify`, `scanner` | Kubernetes deployments for email (SES) and ClamAV | production, demo |
 | `logging` | CloudWatch log groups, CloudTrail, metric filters and alarms D01 to D13 | production, demo |
 | `security_baseline` | GuardDuty, Security Hub, AWS Config, account-wide S3 Block Public Access | production, demo, showcase |
 | `cost_controls` | AWS Budgets alerts, spend limit, Bedrock AI budget | all AWS profiles |
@@ -297,8 +302,8 @@ Showcase runs none of the app, and keeps the same TLS, headers, WAF and private 
 
 | Profile | Cost |
 | --- | --- |
-| production | About $225 a month if it ran. It is not run |
-| demo | About $0.30 an hour while up: about $1–2 for a 3–4 hour session, plus a few dollars for KMS keys waiting for deletion |
+| production | About $420 a month if it ran (EKS control plane about $73, six worker nodes, four databases, NAT, ALB, WAF, security services). It is not run |
+| demo | About $0.45 an hour while up (EKS control plane $0.10 an hour, three small nodes, small databases, NAT, ALB): about $2 for a 3–4 hour session, plus a few dollars for KMS keys waiting for deletion |
 | showcase | About $0–1 a month (CloudFront flat-rate Free plan; S3 storage) |
 | local | $0 |
 
@@ -321,18 +326,19 @@ Showcase runs none of the app, and keeps the same TLS, headers, WAF and private 
 | Identity | Veterans and partners: 2.0 auth service (Argon2, lockout, one session). Staff: Amazon Cognito staff user pool with MFA required. Internal: short-lived tokens signed by 2.0 and checked by each state API (AP-03) |
 | Authorization | Deny by default in each state API: permission table by role and action; assignment check for records (SR-1, SR-4) |
 | Separation | Per-state process, database user, key, storage, download origin and backup (SR-5, SR-13) |
-| Secrets | `.env` locally (git-ignored, gitleaks); AWS Secrets Manager, KMS and IAM task roles in AWS. No secret reaches a browser or a log |
+| Secrets | `.env` locally (git-ignored, gitleaks); AWS Secrets Manager, KMS and EKS Pod Identity roles in AWS. No secret reaches a browser or a log |
 | Uploads | Quarantine, scan, clean, store, download from a separate origin as an attachment with nosniff (SR-1) |
 | AI | No case data; redaction and an injection screen before the model; output filter after it; cap of 20; kill switch (SR-6, SR-15) |
 | Logging and audit | JSON events to D10 (no veteran data, security engineer only); per-state audit tables for record views (D11, D12); alerts D01 to D12 (SR-8, SR-12, SR-15) |
-| Delivery | Private repo, protected `main`, CI scans, SBOM, OIDC deploys (SR-16; must-fix B1 and B2) |
+| Kubernetes | Per-state namespaces and node groups; EKS Pod Identity per service account; default-deny NetworkPolicies; Kyverno admission policies; private cluster endpoint; cluster admin only through an IAM Identity Center role; EKS audit logs in CloudWatch (HD-9, HD-11) |
+| Delivery | Private repo, protected `main`, CI scans, SBOM, signed images, OIDC deploys (SR-16; must-fix B1 and B2) |
 | Framework mapping | NIST CSF 2.0 (PR.AA, PR.DS, PR.PS, DE.CM, DE.AE, RS.MA, GV.SC); OWASP ASVS L2; OWASP API Top 10; OWASP LLM Top 10; NIST AI RMF; AWS Foundational Security Best Practices and the CIS AWS Foundations Benchmark for the account setup |
 
 ## 9. NFR mapping (main NFRs)
 
 | NFR | Design element | Test |
 | --- | --- | --- |
-| NFR-01 availability 99.5% | ECS services with at least 2 tasks per public app across 2 Availability Zones; RDS | CloudWatch Synthetics canaries |
+| NFR-01 availability 99.5% | EKS: at least 2 replicas per public service, node groups across 2 Availability Zones; RDS | CloudWatch Synthetics canaries |
 | NFR-02/03 RPO 24 h, RTO 8 h | Postgres point-in-time restore; storage versioning; per-state restore runbook | Quarterly drill per state, then X-ORG |
 | NFR-04 / NFR-41 capacity, p95 ≤ 1 s at 50 users | Stateless apps; connection pooling per state API | Load test in CI on Compose |
 | NFR-05/06 no cross-org or cross-veteran reads | AP-01, AP-03, per-state DB users | X-ORG and X-VET across the interface catalog |
@@ -362,6 +368,7 @@ Showcase runs none of the app, and keeps the same TLS, headers, WAF and private 
 | G7 | No user journeys | Business | Phase B, next |
 | G8 | No Terraform modules or profile settings → modules and `production`, `demo`, `showcase` tfvars (7.3) | Technology | New tasks under VAID-25 |
 | G9 | No demo tooling → `make demo-up`, `demo-smoke`, `demo-down` and the leftover check | Technology | New tasks under VAID-25 |
+| G10 | No EKS cluster module or Helm charts → `eks_cluster` module, one Helm chart per service, Kyverno policies, kind test in CI | Technology | New tasks under VAID-25 |
 
 **Order:**
 1. B1, B2 (repo and CI);
@@ -386,6 +393,9 @@ Separation foundations come first.
 | HD-6 | Region us-east-1; AWS Organizations with a management account and one workload account; per-state accounts later | Agree | Needed for the Bedrock budget block; per-state accounts add cost now |
 | HD-7 | Website and admin portal on CloudFront with a private S3 bucket and WAF; the ALB serves the API only | **Agreed 2026-12-16** | One front door, no public bucket, near-zero cost for showcase |
 | HD-8 | Design for production, deploy on demand: four profiles (7.3), security parity (AP-04), cost, tags, budget and teardown (7.4) | **Agreed 2026-12-16** (founder's rule) | One architecture to explain; live only when needed; nothing weaker in a demo |
+| HD-9 | Compute on **Amazon EKS**: node groups `shared`, `maryland`, `virginia`; a namespace per state; EKS Pod Identity; default-deny NetworkPolicies. Replaces ECS on Fargate | **Agreed 2026-12-17** (founder's request) | Kubernetes is what employers run; separation shows at namespace, node and IAM level |
+| HD-10 | Bedrock and the chatbot stay in the design; **building the chatbot is deferred**. Until it's built, the kill switch keeps it off and veterans see the handoff message | **Agreed 2026-12-17** (founder) | Build separation and records first; a feature that is off weakens no security control |
+| HD-11 | Kubernetes add-ons: AWS Load Balancer Controller, Pod Identity Agent, Secrets Store CSI Driver, Kyverno, Argo CD (optional), CronJobs | *Pending ratification* (Claude, founder to ratify) | Policy as code and GitOps; each add-on has an ADR |
 
 **Assumptions:**
 - No SSN is stored (C34, open).
