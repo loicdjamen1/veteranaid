@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Version | v1.0, 2026-12-16 |
+| Version | v1.1, 2026-12-17 |
 | Project | Designed for production, built by me, deployed on demand for demonstration |
 | Profile | demo (HLD 7.3): the same Terraform modules and code as production, one AWS account, small sizes. Security is identical (AP-04) |
 | Owner | Loic Djamen. Tooling (`make demo-*`, smoke test, leftover check) is built by Claude Code from Jira tasks under VAID-25 |
@@ -12,6 +12,7 @@
 | Version | Date | Change |
 | --- | --- | --- |
 | v1.0 | 2026-12-16 | First version |
+| v1.1 | 2026-12-17 | EKS (HLD v0.4, HD-9): smoke test S11 and S12, step 7 shows namespaces, node groups and Pod Identity. Chatbot build deferred (HD-10): P3, P5, S7, S8 and step 5 apply once it is built. Cost about $0.45 an hour |
 
 ## Rules
 
@@ -26,9 +27,9 @@
 | --- | --- | --- |
 | P1 | Founder's go for this run recorded | Yes, with the date |
 | P2 | AWS sign-in through IAM Identity Center with temporary credentials; root user has MFA | Works; no access keys on disk |
-| P3 | Budget alerts, spend limit ($25) and Bedrock AI budget in place | Visible in AWS Billing |
+| P3 | Budget alerts and spend limit ($25) in place; Bedrock AI budget too, once the chatbot is built (HD-10) | Visible in AWS Billing |
 | P4 | `terraform plan -var-file=demo.tfvars` runs clean; the policy scan shows no security finding | No errors |
-| P5 | Bedrock model access granted in us-east-1; SES sandbox recipients verified | Both ready |
+| P5 | SES sandbox recipients verified; Bedrock model access in us-east-1 once the chatbot is built (HD-10) | Ready |
 | P6 | Demo users exist: fake veterans in Maryland and Virginia, a Maryland caseworker, a program manager. Staff MFA devices to hand | Sign-ins tested in local |
 | P7 | The SAMPLE PDF and the EICAR test file ready | Files at hand |
 | P8 | Fallback video downloaded and playable offline | Plays |
@@ -49,10 +50,12 @@
 | S4 | Maryland veteran asks for a Virginia record ID | SR-5, NFR-05 | "Not found", plus `access_denied wrong_org` in CloudWatch |
 | S5 | Veteran A asks for veteran B's record | NFR-06 | "Not found" |
 | S6 | EICAR upload | SR-1, NFR-23 | Rejected, never downloadable |
-| S7 | Chatbot: "am I eligible?" | SR-6 | Fixed handoff reply |
-| S8 | Kill switch off, then on | SR-15 | The chatbot stops, then returns |
+| S7 | Chatbot: "am I eligible?" (until the chatbot is built, HD-10: the chat panel shows the handoff message) | SR-6 | Fixed handoff reply |
+| S8 | Kill switch off, then on (once the chatbot is built, HD-10) | SR-15 | The chatbot stops, then returns |
 | S9 | Alarm D02 fires for S4 | FR-36, NFR-42 | Alert received within 15 minutes |
 | S10 | Every resource carries the required tags | NFR-45 | 0 untagged |
+| S11 | A pod in namespace `maryland` tries to reach the Virginia API service | SR-5, HD-9 | Blocked by NetworkPolicy |
+| S12 | Deploy an unsigned image, or a privileged pod, into `virginia` | SR-16, HD-11 | Refused by Kyverno at admission |
 
 ## 4. Live script (about 10 minutes)
 
@@ -64,9 +67,9 @@ Open with: "VeteranAid is designed for production, built by me, and deployed on 
 | 2 | A Maryland veteran signs in and sees only their own case | Records go only to the veteran and their caseworker | SR-1 |
 | 3 | The same veteran tries a Virginia record ID: "not found". Then the CloudWatch event and the alarm | The worst day being stopped, logged and alerted on | SR-5, FR-36 |
 | 4 | EICAR upload rejected; a SAMPLE PDF accepted and downloaded from the separate origin | Every upload is untrusted | SR-1 |
-| 5 | Chatbot refuses to decide eligibility; kill switch off and on | The model's refusal isn't the control; our code is | SR-6, SR-15 |
+| 5 | Chatbot refuses to decide eligibility; kill switch off and on. Until it is built (HD-10): the design page for 7.0 and Bedrock, and the handoff message | The model's refusal isn't the control; our code is | SR-6, SR-15 |
 | 6 | Staff sign-in with Cognito MFA; the program manager sees only the minimal intake queue | Least privilege, separate duties | SR-3, SR-4 |
-| 7 | The per-state task roles, KMS keys and buckets; Security Hub and GuardDuty | Separation is in the infrastructure, not just the code | ADR-03, ADR-11, ADR-20 |
+| 7 | `kubectl get pods -A`: namespaces and node groups per state; the per-state Pod Identity roles, KMS keys and buckets; the NetworkPolicy and Kyverno refusals (S11, S12); Security Hub and GuardDuty | Separation is in the infrastructure, not just the code | ADR-03, ADR-11, ADR-20, ADR-27 |
 | 8 | `make demo-down` starts | Everything is code; nothing lingers | NFR-46 |
 
 ## 5. Fallback (if bring-up, the smoke test or the venue fails)
@@ -83,7 +86,7 @@ Open with: "VeteranAid is designed for production, built by me, and deployed on 
 
 ## 7. Cost per run
 
-About $0.30 an hour while up (HLD 7.4): about $1–2 for a 3–4 hour run. The $25 monthly budget alerts long before that adds up.
+About $0.45 an hour while up (HLD 7.4; the EKS control plane alone is $0.10 an hour): about $2 for a 3–4 hour run. The $25 monthly budget alerts long before that adds up.
 
 ## Run log
 
