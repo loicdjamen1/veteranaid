@@ -9,7 +9,7 @@ VeteranAid is a **fictional** nonprofit that helps homeless and at-risk veterans
 ## Stack
 
 - Python 3, FastAPI API in `api/`
-- Postgres with three databases: `identity` (veteran and partner logins, plus every user's role and organisation; staff sign in through Amazon Cognito (a staff user pool, MFA required) and are only mapped here, with no staff passwords stored), `org_maryland` and `org_virginia`. Each organisation has its own database user, which cannot connect to the other's database.
+- Postgres with three databases, each on its own server (locally three containers, in AWS one RDS instance each): `identity` (veteran and partner logins, plus every user's role and organisation; staff sign in through Amazon Cognito (a staff user pool, MFA required) and are only mapped here, with no staff passwords stored), `org_maryland` and `org_virginia`. Each organisation has its own database user, which cannot connect to the other's database.
 - Simple HTML and JavaScript front ends: `web/` (public veteran site) and `admin/` (staff portal, its own container and port)
 - ClamAV container for upload scanning
 - Docker Compose for everything; Amazon Bedrock for the chatbot (called over HTTPS, not a container). AWS is the approved cloud (decision 2026-12-16)
@@ -61,6 +61,21 @@ Jira project **VAID**. Every feature has a security requirement with tests. Full
 | SR-9 | Repo, secrets and seed data | VAID-24 |
 
 When you build a feature, write the tests listed in its requirement too. A cross-organisation test, and a "veteran A cannot read veteran B" test, belong in every feature that touches records.
+
+## Profiles: design for production, deploy on demand (decided 2026-12-16)
+
+The project is **designed for production, built by me, deployed on demand for demonstration**. There is one architecture and one codebase: the production design in `docs/architecture/`.
+
+- **Profiles:**
+  - production: full design, documented, not run;
+  - demo: same Terraform modules, one account, small sizes, created before a demo and destroyed after;
+  - showcase: static front end plus a recorded walkthrough, always on;
+  - local: laptop, Docker Compose.
+- **Profiles differ only by configuration:** `infra/envs/<profile>.tfvars` and `.env`. Settings may change sizes, counts, Availability Zones, backup retention, URLs, log level and budgets.
+- **Security never differs.** Authentication and MFA, authorization, customer separation, encryption, audit logging, least privilege and secrets handling are the same everywhere. **Never** write code that reads `APP_ENV` (or any profile name) to change a security control. **Never** make a security setting a Terraform variable: it is a constant inside the module. No "if demo: skip security".
+- **Locally only, the mechanism differs:** full-disk encryption instead of KMS, `.env` instead of Secrets Manager, a mail catcher instead of SES. The control is the same.
+- **Every AWS resource carries the required tags** (HLD 7.4). `make demo-down` must leave nothing billable.
+- **Never deploy or delete cloud resources** without Loic's go for that run.
 
 ## Working rules
 
