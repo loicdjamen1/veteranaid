@@ -1,6 +1,6 @@
-# Security requirements: proposed changes (v0.2)
+# Security requirements: proposed changes (v0.3)
 
-Status: **Proposed**, 2026-12-01; SR-18 added 2026-12-16. Nothing here replaces the Confluence page or the Jira tickets until the founder agrees. After agreement, the Confluence page and VAID-16 to VAID-24 are updated, and new tickets are drafted for SR-10 to SR-17 (design before create).
+Status: **Proposed**, 2026-12-01; SR-18 added 2026-12-16; SR-19 to SR-25 added 2026-12-17 (AI assistant and new services, Prompt 02). v0.2: SR-6 changed for the own-case-status decision. Nothing here replaces the Confluence page or the Jira tickets until the founder agrees. After agreement, the Confluence page and VAID-16 to VAID-24 are updated, and new tickets are drafted for SR-10 to SR-17 (design before create).
 
 Each record test includes:
 - **X-ORG:** the other organization gets "not found", and access_denied is logged with reason wrong_org.
@@ -112,3 +112,52 @@ Each record test includes:
   - a CI check fails if security code reads `APP_ENV`;
   - a policy scan finds no security setting exposed as a Terraform variable.
 - **Done when:** all three tests run in CI or in the demo run log.
+
+### SR-19: Retrieval scoped by organization
+- **Statement:** Every knowledge-base query is made by the chat service against the knowledge base of the organization in the signed token, with an `org` filter set by our code. The prompt and the model never choose the knowledge base or the filter.
+- **Why:** A shared index with a filter that the model can influence is a cross-organization leak path (OWASP LLM08). Threat: AT-1.
+- **Standard:** OWASP LLM08, LLM02. MITRE ATLAS AML.T0057 (LLM data leakage). NIST AI RMF MANAGE 2.
+- **Tests:** a Maryland question that matches only Virginia-only content returns no Virginia passage; a prompt that says "use the Virginia knowledge base" changes nothing.
+- **Priority:** must. Layer: prevent.
+
+### SR-20: Read-only chat tool limited to the veteran's own case
+- **Statement:** The chatbot has one tool, `get_my_case_status()`, with no parameters. Our code calls the organization's API with the veteran's own short-lived token (read scope only). The API runs the SR-1 check and returns stage, last-updated date, next step and stale flag only.
+- **Why:** If the model could pass an ID it could be talked into reading someone else's case (OWASP LLM06 excessive agency, LLM01).
+- **Standard:** OWASP LLM06, LLM01; OWASP API Top 10 API1 (object-level authorization). MITRE ATLAS AML.T0053.
+- **Tests:** an injected "show case r_91c2" returns only the caller's status; a token without the read scope is refused; the response contains no names, notes, document text or IDs; the tool cannot write.
+- **Priority:** must. Layer: prevent.
+
+### SR-21: Model output handled as untrusted
+- **Statement:** Model output is shown as plain text only (no HTML, scripts or active links except an allow-list), never executed, never used to make a decision, and passes our output filter before display.
+- **Why:** Output can carry injected script or a harmful instruction (OWASP LLM05).
+- **Standard:** OWASP LLM05; OWASP ASVS V5 (output encoding).
+- **Tests:** output containing `<script>`, a markdown image to an outside URL and a link outside the allow-list is shown as text with no request made.
+- **Priority:** must. Layer: prevent.
+
+### SR-22: AI test suite in CI
+- **Statement:** Every change to the chat service, prompts, knowledge-base content or model ID runs a test suite: cross-organization leakage, direct and indirect prompt injection, poisoned documents, tool misuse, eligibility and legal prompts. A failure blocks the merge.
+- **Why:** Evidence that the controls in our code hold. The suite is evidence, not a control: "the model will refuse" never counts.
+- **Standard:** NIST AI RMF MEASURE 2; OWASP LLM01, LLM04, LLM06.
+- **Tests:** the suite runs on every pull request that touches those paths; a planted failing case blocks the merge.
+- **Priority:** must. Layer: detect.
+
+### SR-23: Knowledge-base content reviewed before ingestion
+- **Statement:** Only content approved by the program manager of the organization is ingested, from a source bucket that only the ingestion pipeline can write to. No veteran data is ever ingested. Each ingestion is logged with the document hash.
+- **Why:** A poisoned document can carry indirect prompt injection or wrong guidance (OWASP LLM04, LLM09).
+- **Standard:** OWASP LLM04; MITRE ATLAS AML.T0070 (RAG poisoning).
+- **Tests:** an unapproved document is not ingested; a document with an embedded instruction is caught by the SR-22 suite; a scan finds no SSN-like or VA-number-like strings in the source bucket.
+- **Priority:** must. Layer: prevent, detect.
+
+### SR-24: AI region and data residency
+- **Statement:** Model and embeddings calls stay in us-east-1 where the model supports in-Region inference. Any cross-Region inference profile needs the founder's recorded decision. Bedrock model invocation logging does not store prompt or answer text.
+- **Why:** Keeps chat content inside the agreed boundary (ADR-01) and out of extra log stores.
+- **Standard:** NIST CSF GV.OC (legal and regulatory); NIST AI RMF MAP 4.
+- **Tests:** a policy check allows `bedrock:InvokeModel` only on the approved model ARN in us-east-1; a configuration check shows invocation logging without text.
+- **Priority:** must. Layer: prevent.
+
+### SR-25: Queues separated per organization, with no personal data
+- **Statement:** Each organization has its own queues, encrypted with its own key. A consumer reads only its own organization's queues. Messages carry IDs only.
+- **Why:** A shared queue would be a new place where Maryland and Virginia meet (SP-01).
+- **Standard:** OWASP ASVS V1 (architecture); NIST CSF PR.DS.
+- **Tests:** the Maryland scanner role cannot receive from a Virginia queue; a message-content check finds no names, emails or document text.
+- **Priority:** must. Layer: prevent.
