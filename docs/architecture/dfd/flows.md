@@ -1,5 +1,7 @@
 # Data flow catalog (generated from the DFD model)
 
+> **Superseded by architecture v2** (2026-12-17): see [`docs/architecture/v2/architecture-v2.md`](../v2/architecture-v2.md). This file is kept unchanged for history.
+
 Every flow on every DFD page, with its data, classification and protocol. Source of truth: `docs/architecture/dfd.drawio`. Images: `docs/architecture/dfd/*.svg`.
 
 ## L0: context
