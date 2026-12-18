@@ -1,5 +1,7 @@
 # VeteranAid high-level design (HLD) v0.5
 
+> **Superseded by architecture v2** (2026-12-17): see [`docs/architecture/v2/architecture-v2.md`](v2/architecture-v2.md). This file is kept unchanged for history.
+
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-17 |

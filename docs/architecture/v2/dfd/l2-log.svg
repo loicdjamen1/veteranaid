@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="910" viewBox="0 0 1560 910">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="1560" height="910" fill="#ffffff"/>
+<text x="20.0" y="30.3" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#222">DFD L2-LOG: security logging, detection and automatic response</text>
+<text x="20.0" y="49.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#666">VeteranAid (fictional) · Production design (every profile uses it) · Architecture v2 · 2026-12-17</text>
+<rect x="20" y="90" width="1100" height="700" rx="6" fill="none" stroke="#b42318" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="30.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b42318">TB3 Workload account</text>
+<rect x="1160" y="90" width="380" height="180" rx="6" fill="none" stroke="#b42318" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="1170.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b42318">TB6 Log-archive account</text>
+<path d="M310.0,190.0 L380.0,190.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M610.0,190.0 L690.0,190.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M820.0,220.0 L820.0,330.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M950.0,190.0 L975.0,190.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1105.0,187.9 L1190.0,185.2" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M950.0,364.2 L1180.0,362.7" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M310.0,505.0 L380.0,505.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M690.0,365.0 L495.0,365.0 L495.0,470.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M610.0,505.0 L690.0,505.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M797.9,540.0 L760.0,600.0 L495.0,600.0 L495.0,650.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M820.0,540.0 L820.0,650.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M950.0,505.0 L1000.0,505.0 L1000.0,262.0 L900.0,262.0 L853.3,220.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="50" y="150" width="260" height="80" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="180.0" y="186.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Sources: 1.0 edge, 2.0 auth,</text>
+<text x="180.0" y="201.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">5.1 and 5.2 APIs, 7.0 chat</text>
+<rect x="380" y="150" width="230" height="80" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="495.0" y="179.7" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">10.0 Log collector</text>
+<text x="495.0" y="194.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">sanitize, one JSON line</text>
+<text x="495.0" y="208.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">per event</text>
+<rect x="690" y="160" width="260" height="60" fill="#ffffff" stroke="none"/>
+<path d="M950,160 L690,160 L690,220 L950,220" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="734" y1="160" x2="734" y2="220" stroke="#334155" stroke-width="1"/>
+<text x="712.0" y="194.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D10</text>
+<text x="740.0" y="186.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">security log</text>
+<text x="740.0" y="201.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">CloudWatch Logs, 12 months</text>
+<rect x="690" y="330" width="260" height="70" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="820.0" y="361.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">11.0 Alerting</text>
+<text x="820.0" y="376.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">rules D01 to D13</text>
+<rect x="50" y="470" width="260" height="70" rx="2" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<text x="180.0" y="501.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">GuardDuty, Security Hub,</text>
+<text x="180.0" y="516.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">AI budget alarm</text>
+<rect x="380" y="470" width="230" height="70" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="495.0" y="501.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">13.0 Event router</text>
+<text x="495.0" y="516.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">EventBridge</text>
+<rect x="690" y="470" width="260" height="70" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="820.0" y="501.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">12.0 Responder</text>
+<text x="820.0" y="516.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">AWS Lambda, narrow role</text>
+<rect x="380" y="650" width="230" height="70" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="495.0" y="681.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">7.0 Chat service</text>
+<text x="495.0" y="696.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">kill switch setting</text>
+<rect x="690" y="650" width="260" height="70" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="820.0" y="681.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">2.0 Auth service</text>
+<text x="820.0" y="696.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">partner key status</text>
+<rect x="975" y="150" width="130" height="80" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="1040.0" y="186.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">15.0 Delivery</text>
+<text x="1040.0" y="201.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">Data Firehose</text>
+<rect x="1180" y="330" width="200" height="64" rx="2" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<text x="1280.0" y="366.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Security engineer</text>
+<rect x="1190" y="150" width="320" height="60" fill="#ffffff" stroke="none"/>
+<path d="M1510,150 L1190,150 L1190,210 L1510,210" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1234" y1="150" x2="1234" y2="210" stroke="#334155" stroke-width="1"/>
+<text x="1212.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D21</text>
+<text x="1240.0" y="176.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">security log archive</text>
+<text x="1240.0" y="191.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">S3 Object Lock, 12 months</text>
+<rect x="220.6" y="88.5" width="248.8" height="43" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="345.0" y="100.5" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">JSON events (IDs, role, org,</text>
+<text x="345.0" y="113.5" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">event, reason; no personal data) (Internal)</text>
+<text x="345.0" y="126.5" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">stdout</text>
+<rect x="581.6" y="105.0" width="136.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="650.0" y="117.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">clean events (Internal)</text>
+<text x="650.0" y="130.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">CloudWatch Logs API</text>
+<rect x="828.4" y="260.0" width="103.2" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="880.0" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">events (Internal)</text>
+<text x="880.0" y="285.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">metric filters</text>
+<rect x="904.8" y="110.0" width="114.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="962.0" y="122.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">events (Internal)</text>
+<text x="962.0" y="135.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">subscription filter</text>
+<rect x="1095.6" y="225.0" width="108.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1150.0" y="237.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">events (Internal)</text>
+<text x="1150.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">cross-account, TLS</text>
+<rect x="1016.2" y="330.0" width="97.6" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1065.0" y="342.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">alert (Internal)</text>
+<text x="1065.0" y="355.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">email or page</text>
+<rect x="265.4" y="525.0" width="159.2" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="345.0" y="537.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">finding or alarm (Internal)</text>
+<text x="345.0" y="550.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">EventBridge</text>
+<rect x="511.2" y="385.0" width="97.6" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="560.0" y="397.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">alarm (Internal)</text>
+<text x="560.0" y="410.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">CloudWatch alarm</text>
+<rect x="578.8" y="525.0" width="142.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="650.0" y="537.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">matched event (Internal)</text>
+<text x="650.0" y="550.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">invoke</text>
+<rect x="526.0" y="585.0" width="148.0" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="600.0" y="597.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">kill switch on (Internal)</text>
+<text x="600.0" y="610.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">parameter update</text>
+<rect x="802.0" y="585.0" width="176.0" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="890.0" y="597.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">disable partner key (Internal)</text>
+<text x="890.0" y="610.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS (internal)</text>
+<rect x="981.6" y="425.0" width="136.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1050.0" y="437.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">action taken (Internal)</text>
+<text x="1050.0" y="450.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">stdout</text>
+<text x="40.0" y="848.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#444">The responder can change only two settings, and every action writes a security event and notifies the founder. A wrong alarm can only switch the chatbot off or disable one partner key.</text>
+<rect x="20" y="880" width="22" height="14" rx="1" fill="#ffffff" stroke="#334155"/>
+<text x="48.0" y="890.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">External entity</text>
+<rect x="150" y="880" width="22" height="14" rx="5" fill="#f1f3f5" stroke="#334155"/>
+<text x="178.0" y="890.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Process</text>
+<path d="M282,880 L260,880 L260,894 L282,894" fill="none" stroke="#334155"/>
+<text x="288.0" y="890.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Data store</text>
+<rect x="370" y="880" width="22" height="14" rx="1" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4 3"/>
+<text x="398.0" y="890.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Planned or open</text>
+<line x1="500" y1="887" x2="540" y2="887" stroke="#b42318" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="546.0" y="890.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Trust boundary</text>
+<text x="650.0" y="890.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Flow label: data (classification), then protocol</text>
+</svg>
