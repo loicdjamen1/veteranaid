@@ -65,7 +65,7 @@ When you build a feature, write the tests listed in its requirement too. A cross
 
 ## Profiles: design for production, deploy on demand (decided 2026-12-16)
 
-The project is **designed for production, built by me, deployed on demand for demonstration**. There is one architecture and one codebase: the production design in `docs/architecture/`.
+The project is **designed for production, built by me, deployed on demand for demonstration**. There is one architecture and one codebase: the production design in `docs/architecture/v2/architecture-v2.md` (v1 files in `docs/architecture/` are superseded).
 
 - **Profiles:**
   - production: full design, documented, not run;

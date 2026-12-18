@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="950" viewBox="0 0 1560 950">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="1560" height="950" fill="#ffffff"/>
+<text x="20.0" y="30.3" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#222">DFD L2-UPLOAD: document upload pipeline</text>
+<text x="20.0" y="49.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#666">VeteranAid (fictional) · Production design (every profile uses it) · Architecture v2 · 2026-12-17</text>
+<rect x="20" y="90" width="230" height="420" rx="6" fill="none" stroke="#b42318" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="30.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b42318">TB1 Internet</text>
+<rect x="280" y="90" width="900" height="740" rx="6" fill="none" stroke="#b42318" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="290.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#b42318">TB4-MD Maryland: own role, bucket, queue and key</text>
+<rect x="1210" y="90" width="320" height="600" rx="6" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="1220.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#555">Shared (stateless)</text>
+<path d="M230.0,183.0 L310.0,183.8" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M530.0,185.0 L600.0,185.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M710.0,155.0 L710.0,120.0 L1370.0,120.0 L1370.0,150.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1240.0,184.1 L880.0,190.0 L880.0,315.0 L820.0,320.3" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M820.0,330.8 L1240.0,334.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1290.0,290.0 L1290.0,290.0 L1290.0,255.0 L850.0,255.0 L850.0,200.0 L820.0,196.8" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1370.0,380.0 L1370.0,485.0 L1120.0,485.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1370.0,380.0 L1370.0,600.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M1000.0,530.0 L1000.0,630.0 L820.0,630.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M600.0,628.1 L530.0,626.9" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M310.0,625.0 L135.0,625.0 L135.0,214.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<path d="M530.0,208.6 L560.0,215.0 L560.0,790.0 L1370.0,790.0 L1370.0,656.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="40" y="150" width="190" height="64" rx="2" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<text x="135.0" y="186.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">Veteran or caseworker</text>
+<rect x="310" y="140" width="220" height="90" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="420.0" y="174.7" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">5.1a Accept</text>
+<text x="420.0" y="189.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">PDF, JPEG, PNG by content;</text>
+<text x="420.0" y="203.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">size limit; random ID</text>
+<rect x="600" y="155" width="220" height="60" fill="#ffffff" stroke="none"/>
+<path d="M820,155 L600,155 L600,215 L820,215" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="644" y1="155" x2="644" y2="215" stroke="#334155" stroke-width="1"/>
+<text x="622.0" y="189.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D4</text>
+<text x="650.0" y="181.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">quarantine</text>
+<text x="650.0" y="196.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">unscanned files</text>
+<rect x="600" y="300" width="220" height="60" fill="#ffffff" stroke="none"/>
+<path d="M820,300 L600,300 L600,360 L820,360" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="644" y1="300" x2="644" y2="360" stroke="#334155" stroke-width="1"/>
+<text x="622.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D15</text>
+<text x="650.0" y="326.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">scan queue</text>
+<text x="650.0" y="341.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">object ID only; DLQ</text>
+<rect x="880" y="440" width="240" height="90" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="1000.0" y="474.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">5.3 File cleaner</text>
+<text x="1000.0" y="489.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">re-encode images, strip</text>
+<text x="1000.0" y="503.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">metadata, flatten PDFs</text>
+<rect x="600" y="600" width="220" height="60" fill="#ffffff" stroke="none"/>
+<path d="M820,600 L600,600 L600,660 L820,660" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="644" y1="600" x2="644" y2="660" stroke="#334155" stroke-width="1"/>
+<text x="622.0" y="634.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D5</text>
+<text x="650.0" y="626.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">clean file store</text>
+<text x="650.0" y="641.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#222">Maryland KMS key</text>
+<rect x="310" y="580" width="220" height="90" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="420.0" y="614.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">8.1 Download origin</text>
+<text x="420.0" y="629.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">attachment, nosniff,</text>
+<text x="420.0" y="643.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">separate domain</text>
+<rect x="1240" y="150" width="260" height="64" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="1370.0" y="178.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">13.0 Event router</text>
+<text x="1370.0" y="193.2" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">EventBridge</text>
+<rect x="1240" y="290" width="260" height="90" rx="14" fill="#f1f3f5" stroke="#334155" stroke-width="1.6"/>
+<text x="1370.0" y="324.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">6.0 Malware scanner</text>
+<text x="1370.0" y="339.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">ClamAV; Maryland role</text>
+<text x="1370.0" y="353.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" text-anchor="middle" fill="#222">reads Maryland only</text>
+<rect x="1240" y="600" width="260" height="56" fill="#ffffff" stroke="none"/>
+<path d="M1500,600 L1240,600 L1240,656 L1500,656" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1284" y1="600" x2="1284" y2="656" stroke="#334155" stroke-width="1"/>
+<text x="1262.0" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#222">D10</text>
+<text x="1290.0" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#222">security log</text>
+<rect x="213.4" y="125.0" width="103.2" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="265.0" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">file (Restricted)</text>
+<text x="265.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS</text>
+<rect x="496.6" y="125.0" width="136.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="565.0" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">file bytes (Restricted)</text>
+<text x="565.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">S3, Maryland key</text>
+<rect x="952.0" y="105.0" width="176.0" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1040.0" y="117.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">object created (ID) (Internal)</text>
+<text x="1040.0" y="130.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">S3 event</text>
+<rect x="968.8" y="175.0" width="142.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1040.0" y="187.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">scan job (ID) (Internal)</text>
+<text x="1040.0" y="200.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">SQS</text>
+<rect x="968.8" y="330.0" width="142.4" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1040.0" y="342.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">scan job (ID) (Internal)</text>
+<text x="1040.0" y="355.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">SQS receive</text>
+<rect x="971.6" y="240.0" width="136.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1040.0" y="252.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">file bytes (Restricted)</text>
+<text x="1040.0" y="265.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">S3 read, Maryland role</text>
+<rect x="1176.0" y="470.0" width="148.0" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1250.0" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">verdict: clean (Internal)</text>
+<text x="1250.0" y="495.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS (internal)</text>
+<rect x="1324.0" y="505.0" width="232.0" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1440.0" y="517.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">infected: event, file deleted (Internal)</text>
+<text x="1440.0" y="530.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">stdout</text>
+<rect x="931.6" y="650.0" width="136.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="1000.0" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">clean file (Restricted)</text>
+<text x="1000.0" y="675.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">S3, Maryland key</text>
+<rect x="513.4" y="630.0" width="103.2" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="565.0" y="642.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">file (Restricted)</text>
+<text x="565.0" y="655.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">S3 read</text>
+<rect x="-3.4" y="405.0" width="276.8" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="135.0" y="417.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">download (signed, short-lived link) (Restricted)</text>
+<text x="135.0" y="430.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">HTTPS</text>
+<rect x="823.2" y="775.0" width="153.6" height="30" fill="#ffffff" fill-opacity="0.94" stroke="none"/>
+<text x="900.0" y="787.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">rejected: event (Internal)</text>
+<text x="900.0" y="800.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#333">stdout</text>
+<text x="40.0" y="883.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#444">Virginia is identical, with its own bucket, queue, key and role. Uploads never go to the AI zone. A message that fails three times moves to the dead-letter queue and raises an alarm.</text>
+<rect x="20" y="920" width="22" height="14" rx="1" fill="#ffffff" stroke="#334155"/>
+<text x="48.0" y="930.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">External entity</text>
+<rect x="150" y="920" width="22" height="14" rx="5" fill="#f1f3f5" stroke="#334155"/>
+<text x="178.0" y="930.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Process</text>
+<path d="M282,920 L260,920 L260,934 L282,934" fill="none" stroke="#334155"/>
+<text x="288.0" y="930.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Data store</text>
+<rect x="370" y="920" width="22" height="14" rx="1" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4 3"/>
+<text x="398.0" y="930.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Planned or open</text>
+<line x1="500" y1="927" x2="540" y2="927" stroke="#b42318" stroke-width="1.6" stroke-dasharray="8 5"/>
+<text x="546.0" y="930.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Trust boundary</text>
+<text x="650.0" y="930.7" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222">Flow label: data (classification), then protocol</text>
+</svg>
