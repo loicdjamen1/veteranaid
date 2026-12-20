@@ -55,6 +55,10 @@ Where tests run:
 | SR-24 | IAM policy allows only the approved model ARN in us-east-1; invocation logging stores no text | Configuration check | REL | Pass |
 | SR-25 | Maryland consumer receives from a Virginia queue; message content check | Integration | CI | Access denied; 0 personal data |
 
+## Tests added by the architecture v2 threat model (2026-12-20)
+
+SR-26 to SR-41 and the amendments to SR-3, SR-8, SR-12, SR-15, SR-19, SR-23, SR-24 and SR-25 have their tests in `2026-12-20_threat-model_v1.md`, sections 9 and 17. They are the source until this table is merged with them in the next test plan version.
+
 ## Tool and account configuration checks (before build, then quarterly)
 
 | Check | Pass criterion |
