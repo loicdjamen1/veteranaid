@@ -1,5 +1,7 @@
 # Security requirements: proposed changes (v0.3)
 
+> **Status 2026-12-20:** SR-1 to SR-9 amendments and SR-10 to SR-24 are **Agreed** (founder, 2026-12-20). SR-25 is superseded by SR-35. SR-26 to SR-41 and the latest amendments are in `2026-12-20_threat-model_v1.md`. Agreed is not Done.
+
 Status: **Proposed**, 2026-12-01; SR-18 added 2026-12-16; SR-19 to SR-25 added 2026-12-17 (AI assistant and new services, Prompt 02). v0.2: SR-6 changed for the own-case-status decision. Nothing here replaces the Confluence page or the Jira tickets until the founder agrees. After agreement, the Confluence page and VAID-16 to VAID-24 are updated, and new tickets are drafted for SR-10 to SR-17 (design before create).
 
 Each record test includes:

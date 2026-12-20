@@ -537,6 +537,28 @@ Before any build ticket for an area starts, its SRs must be agreed and in Jira:
 4. Architect updates: HD-2 narrowed to edge and router; HD-3 to KMS signing; node group `identity`; RDS IAM authentication; ADR-25 trust policy; ADR-33 not adopted; the L2-AI, L2-UPLOAD, L1 pages and the runtime view.
 5. The founder signs R25 to R37 in `risk-register.md`.
 
+## 21. Jira (created 2026-12-20, founder approved)
+
+| SR | Ticket | Parent epic |
+| --- | --- | --- |
+| SR-19 | VAID-105 | VAID-31 E6 Chatbot |
+| SR-23 | VAID-106 | VAID-31 |
+| SR-24 | VAID-107 | VAID-31 |
+| SR-26 to SR-31 | VAID-108 to VAID-113 | VAID-31 |
+| SR-32 | VAID-114 | VAID-25 E0 |
+| SR-33 | VAID-115 | VAID-26 E1 |
+| SR-34 | VAID-116 | VAID-25 |
+| SR-35, SR-36 | VAID-117, VAID-118 | VAID-29 E4 |
+| SR-37 | VAID-119 (relates to VAID-100 to VAID-102) | VAID-25 |
+| SR-38 | Added to **VAID-43** (T-SR16, CI), now the first build ticket; blocks VAID-44 and VAID-45 | VAID-25 |
+| SR-39 | VAID-120 (relates to VAID-37, B1) | VAID-25 |
+| SR-40 | Added to VAID-85 (T-SR15) | VAID-36 |
+| SR-41 | VAID-121 (relates to VAID-93) | VAID-25 |
+| SR-3, SR-6, SR-8, SR-12, SR-25 amendments | VAID-18, VAID-21, VAID-23, VAID-104, VAID-103 | - |
+| Confluence update | VAID-88 (T-SRUPD), scope extended | VAID-25 |
+
+All tickets are To Do. A ticket moves to Done only when its tests pass.
+
 ## Founder sign-off
 
 | Item | Decision | Signature | Date |

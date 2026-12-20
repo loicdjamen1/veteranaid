@@ -4,6 +4,7 @@ Every important decision, newest first. Colleagues read this before they work.
 
 | Date | Decision | Decided by | Why |
 | --- | --- | --- | --- |
+| 2026-12-20 | **SR-10 to SR-22 agreed as written**, with the amendments of the architecture v2 threat model; SR-25 superseded by SR-35. Jira: VAID-105 to VAID-121 created; VAID-18, 21, 23, 43, 85, 88, 103 and 104 updated; VAID-43 (CI) is the first build ticket | Loic Djamen (founder) | Every agreed control needs a ticket with tests before code (project rule) |
 | 2026-12-20 | **Security requirements SR-33 to SR-41 agreed**, with amendments to SR-3, SR-12, SR-15, SR-16 and SR-25 (threat model v1, section 15). Agreed is not Done | Loic Djamen (founder) | Covers tokens, edge caching, upload promotion, EKS baseline, CI identity, agent boundaries, platform detection and database sign-in |
 | 2026-12-20 | **Database sign-in with RDS IAM authentication** for all application users; only the RDS-managed master password exists (SR-41) | Loic Djamen (founder) | No application database password to steal or leak |
 | 2026-12-20 | **Auth service on its own node group `identity`** | Loic Djamen (founder) | It can mint tokens for both organizations while compromised; an escape from another pod must not land next to it |
