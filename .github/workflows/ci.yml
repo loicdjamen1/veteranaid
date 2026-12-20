@@ -71,10 +71,10 @@ jobs:
         run: |
           bad="$(grep -rhnE '^\s*-?\s*uses:' .github/workflows | grep -vE 'uses:\s*\./' | grep -vE '@[0-9a-f]{40}(\s|$)' || true)"
           if [ -n "$bad" ]; then echo "::error::Unpinned actions:"; echo "$bad"; exit 1; fi
-      - name: No pull_request_target and no write-all permissions
+      - name: Forbidden triggers and permissions (SR-38)
         run: |
-          # Ignore comment lines, so this file can name the rule it enforces.
-          if grep -rnE '^[^#]*(pull_request_target|permissions:\s*write-all)' .github/workflows; then
+          # Match only YAML keys and trigger lists, not comments or step names.
+          if grep -rnE '^\s*(-\s*)?pull_request_target\s*(:|$)|^\s*on:.*pull_request_target|permissions:\s*write-all' .github/workflows; then
             echo "::error::Forbidden by SR-38"; exit 1
           fi
       - name: actionlint (pinned, checksum verified)
