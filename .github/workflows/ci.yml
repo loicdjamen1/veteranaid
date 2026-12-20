@@ -1,0 +1,186 @@
+# VAID-43: security CI (SR-16, SR-38). Runs on every pull request to main and every push to main.
+# Rules for this file (SR-38):
+# - no AWS role and no repository secrets in any job;
+# - never use pull_request_target;
+# - every action pinned to a full commit SHA (checked by the "workflow-lint" job);
+# - GITHUB_TOKEN is read-only;
+# - downloaded tools are pinned by version and checked against a SHA-256.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+  ACTIONLINT_VERSION: "1.7.12"
+  ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  secrets:
+    name: secret scan (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (pinned, checksum verified)
+        run: |
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
+      - name: Self-test - a planted fake secret must be caught
+        # The fake key is generated at run time, so no key-shaped string is ever committed.
+        run: |
+          tmp="$(mktemp -d)"
+          key="AKIA$(tr -dc 'A-Z2-7' < /dev/urandom | head -c 16)"
+          printf 'aws_access_key_id = "%s"\n' "$key" > "$tmp/planted.env"
+          if gitleaks dir "$tmp" --no-banner --redact --exit-code 1; then
+            echo "::error::gitleaks did not catch the planted fake secret"; exit 1
+          fi
+          echo "Self-test passed: gitleaks caught the planted fake secret."
+      - name: Scan the full git history
+        run: gitleaks git . --no-banner --redact --exit-code 1
+
+  workflow-lint:
+    name: workflow lint (actionlint, zizmor, SHA pins)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Every action is pinned to a full commit SHA
+        run: |
+          bad="$(grep -rhnE '^\s*-?\s*uses:' .github/workflows | grep -vE 'uses:\s*\./' | grep -vE '@[0-9a-f]{40}(\s|$)' || true)"
+          if [ -n "$bad" ]; then echo "::error::Unpinned actions:"; echo "$bad"; exit 1; fi
+      - name: Forbidden triggers and permissions (SR-38)
+        run: |
+          # Match only YAML keys and trigger lists, not comments or step names.
+          if grep -rnE '^\s*(-\s*)?pull_request_target\s*(:|$)|^\s*on:.*pull_request_target|permissions:\s*write-all' .github/workflows; then
+            echo "::error::Forbidden by SR-38"; exit 1
+          fi
+      - name: actionlint (pinned, checksum verified)
+        run: |
+          curl -sSfL -o actionlint.tar.gz "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+          ./actionlint -color
+      - name: zizmor (workflow security linter)
+        run: |
+          python -m pip install --quiet --require-hashes -r .github/ci/zizmor.txt
+          zizmor --offline --min-severity low .github/workflows
+
+  sast:
+    name: SAST (bandit)
+    # Bandit covers the Python API. Semgrep was dropped on 2026-12-20: semgrep 1.190.0 pins
+    # dependencies with known CVEs (mcp 1.29.0, wcmatch 8.5.2). JavaScript SAST is added when
+    # web/ or admin/ holds code (decision log, 2026-12-20).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install bandit (hash-pinned)
+        run: python -m pip install --quiet --require-hashes -r .github/ci/bandit.txt
+      - name: Self-test - a planted SQL-from-strings bug must be caught
+        run: |
+          tmp="$(mktemp -d)"
+          printf 'def find(cur, email):\n    cur.execute("SELECT id FROM users WHERE email = \x27%%s\x27" %% email)\n' > "$tmp/planted.py"
+          if bandit -q -r "$tmp" --severity-level low --confidence-level low; then
+            echo "::error::bandit did not catch the planted SQL injection"; exit 1
+          fi
+          echo "Self-test passed: bandit caught the planted SQL injection."
+      - name: Scan (fails on medium or high findings)
+        run: |
+          if ! find . -path ./.github -prune -o -name '*.py' -print | grep -q .; then
+            echo "::notice::No Python code yet."; exit 0
+          fi
+          bandit -q -r . -x ./.github,./.venv --severity-level medium --confidence-level medium
+
+  dependencies:
+    name: dependency scan (pip-audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install pip-audit (hash-pinned)
+        run: python -m pip install --quiet --require-hashes -r .github/ci/pip-audit.txt
+      - name: Self-test - a known vulnerable package must be caught
+        run: |
+          tmp="$(mktemp -d)"
+          echo "jinja2==2.10" > "$tmp/requirements.txt"
+          if pip-audit --disable-pip --no-deps --progress-spinner off -r "$tmp/requirements.txt"; then
+            echo "::error::pip-audit did not catch the known vulnerable package"; exit 1
+          fi
+          echo "Self-test passed: pip-audit caught jinja2 2.10."
+      - name: Scan the CI tool requirements
+        run: |
+          for f in .github/ci/*.txt; do
+            pip-audit --disable-pip --require-hashes --progress-spinner off -r "$f"
+          done
+      - name: Scan the app requirements (when they exist)
+        run: |
+          files="$(find . -path ./.github -prune -o -name 'requirements*.txt' -print)"
+          if [ -z "$files" ]; then echo "::notice::No app requirements files yet."; exit 0; fi
+          for f in $files; do pip-audit --progress-spinner off -r "$f"; done
+
+  tests:
+    name: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Run tests (when they exist)
+        run: |
+          if ! find . -path ./.github -prune -o -name 'test_*.py' -print | grep -q .; then
+            echo "::notice::No tests yet. Each feature ticket adds its tests, including X-ORG and X-VET."; exit 0
+          fi
+          if [ -f requirements-dev.txt ]; then python -m pip install --quiet -r requirements-dev.txt; fi
+          python -m pytest -q
+
+  sbom:
+    name: SBOM (CycloneDX)
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: cyclonedx-json
+          artifact-name: sbom-${{ github.sha }}.cdx.json
