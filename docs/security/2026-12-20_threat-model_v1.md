@@ -270,27 +270,253 @@ The AI Security Engineer recommends; only the founder accepts.
 | R29 | Names or addresses in free text reach Bedrock and D9 despite redaction | 3 | 3 | 9 | Founder | **Reduce:** SR-28 with the Guardrails Classic PII filter (R2-2). **Residual for the founder to accept:** no filter finds every name | 2×3 = 6 | ☐ |
 | R30 | Injection text in the repo steers a coding agent | 2 | 3 | 6 | Founder | **Reduce:** SR-32, founder review before merge (rule 11) | 1×3 = 3 | ☐ |
 
-## 11. Still to do (Step 2 onwards)
+## 10b. Verdict (AI path only)
 
-| Area | Status |
-| --- | --- |
-| AI path: L2-AI, ingestion, model call, Q-01 | **Done in draft**, waiting on round 1 answers |
-| TB3 to TB4 crossings: signed tokens, shared scanner and email sender (SR-25) | Next |
-| EKS platform: namespaces, node groups, Pod Identity, NetworkPolicies, Kyverno, signing (ATT&CK Containers) | Next |
-| Delivery and coding agents: GitHub OIDC trust, CI, CODEOWNERS, SLSA, SBOM | Next |
-| Logging and response: log archive, responder role, D01 to D13 | Next |
-| Unchanged v1 areas: access and routing, partner API, uploads with queues | Next |
-| Attack trees for the top 3 across the whole design; full ranking; verdict | After all areas |
-
-## 12. Verdict (AI path only, provisional)
-
-**Approve with changes.** No VeteranAid Block rule is broken by the AI design as drawn, because the chatbot isn't built (HD-10). Round 1 agreed SR-26 and the amended SR-23 and SR-24, and the status card (R1-2). Before the chatbot build starts:
+**Approve with changes.** No VeteranAid Block rule is broken by the AI design as drawn, because the chatbot isn't built (HD-10). Rounds 1 and 2 agreed SR-26 to SR-32, the amendments to SR-8, SR-15, SR-19, SR-23 and SR-24, and the status card (R1-2). Before the chatbot build starts:
 1. The architect updates ADR-40, ADR-44, interface I-17 and the L2-AI and L1 pages (R1-2, R1-3, DM-2, DM-3).
 2. The Product Owner updates FR-17, NFR-24 and CLAUDE.md rule 4 (C50, C51).
 3. Q-01 closes in-Region after the founder's console check.
 4. The founder signs R25 to R30.
 
 Starting the build on the shared chat service as drawn would be a **Block** under rule 1.
+
+## 11. Rest of the design: scope and decisions
+
+Areas from the architect's handover (architecture v2 section 10, items 4 to 7): TB3 to TB4 crossings, the EKS platform, delivery and coding agents, logging and response, and the unchanged v1 areas (access and routing, partner API, uploads with queues).
+
+### 11.1 Founder decisions, round 3 (2026-12-20)
+
+| # | Question | Decision | Effect |
+| --- | --- | --- | --- |
+| R3-1 | Shared scanner and email sender? | **Both run per organization**, on that organization's node group, with one role each | Removes the last shared workloads that could act for both organizations (SR-35, replaces the SR-25 consumer rule) |
+| R3-2 | How are internal tokens signed? | **AWS KMS asymmetric key that never leaves KMS**, plus a per-organization audience, a pinned algorithm and a 5-minute expiry | Reading a secret no longer gives anyone the power to mint tokens (SR-33) |
+| R3-3 | Browser agent in AWS console tabs? | **No agent acts in an AWS console tab.** The founder runs AWS checks; Claude gives steps and reads what the founder pastes | Closes the gap between the 2026-12-20 agent decision and the project instructions (SR-39) |
+| R3-4 | Argo CD in release one? | **No.** Deploys run from GitHub Actions on `main` only, with the founder's approval per run | One fewer component with cluster-wide write access (HD-11 narrowed; ADR-33 to be marked "not adopted") |
+
+### 11.2 What are we working on? (crossings beyond the AI path)
+
+| ID | Crossing | Data | Control in the design |
+| --- | --- | --- | --- |
+| Y1 | Browser to CloudFront to ALB to router (TB1 to TB3) | Requests and responses with veteran data (Restricted) | TLS, WAF, ALB only from CloudFront |
+| Y2 | Router to auth service, then to an organization API (TB3 to TB4) | Session; signed 5-minute token (Internal); request body (Restricted) | Token signature and organization check (HD-3) |
+| Y3 | Staff browser to Cognito to auth service | ID token (Confidential) | Cognito with MFA required |
+| Y4 | Quarantine to EventBridge to scan queue to scanner to cleaner | Object IDs; file bytes (Restricted); verdict | Organization queues and keys; "role of the job's organization" |
+| Y5 | Email queue to email sender to SES | Event ID, address (Confidential) | Fixed templates |
+| Y6 | Pods to AWS APIs | Pod Identity credentials | One role per service account |
+| Y7 | GitHub Actions to AWS (OIDC) | Short-lived role credentials | ADR-25: no stored keys; never `apply` from CI |
+| Y8 | Coding agents and the browser agent to GitHub, Jira, Confluence, AWS console | Code, tickets, pages; the founder's sessions | Rule 11: no AWS or production credentials; founder review before merge |
+| Y9 | Security log to Firehose to log-archive account; alarms to responder | Events (Internal); setting changes | Object Lock; responder limited to two settings |
+
+## 12. What can go wrong? STRIDE, rest of the design
+
+| ID | Where | STRIDE | Threat (fake example) | Mapping | Gap in the design | Severity | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P-01 | Y2 tokens | S, E | An attacker who reads the signing key from Secrets Manager, or who sends a token with `alg: none` or HS256 signed with the public key, makes a token saying `org: virginia`. The Virginia API accepts it | API2, API5; ATT&CK T1606 (forge web credentials) | Key held as a secret; no audience, issuer or algorithm rule written down | **High** (worst day) | Decided R3-2; SR-33 |
+| P-02 | Y1 CloudFront | I | API responses are cached by CloudFront. Veteran SAMPLE-MD-0042's case page is served from cache to the next request with the same path (web cache deception) | API8 (security misconfiguration); ASVS V14 | The ALB "accepts traffic only from CloudFront", but no caching rule for API paths | **High** | SR-34 |
+| P-03 | Y1, Y2 router | I | The shared router logs request bodies while debugging, putting both organizations' data in one log | LINDDUN data disclosure | Shared stateless service (AP-02) with no written limits | Medium | SR-34 |
+| P-04 | Y4 scanner | E, I | A crafted PDF triggers a ClamAV parser bug. The attacker runs code in the shared scanner pod, which can take on both organizations' roles, and reads both quarantine and clean buckets | ATT&CK T1190, T1611; LLM-free | Shared parser of untrusted input with both organizations' roles | **High** (worst day) | Decided R3-1; SR-35 |
+| P-05 | Y4 verdict | T | Any pod that can reach the cleaner posts "verdict: clean" for an unscanned file, which is then promoted and downloadable | ASVS V12 (files); ATT&CK T1204 | Verdict sent over internal HTTPS with no stated authentication | **High** | SR-36 |
+| P-06 | Y5 email sender | I | The email job holds only an event ID. To send, the sender must look up the address, but the design doesn't say where. A shared sender reading identity data sees both organizations' addresses | LINDDUN identifying | Address lookup not designed | Medium | Decided R3-1; SR-35 |
+| P-07 | 2.0 auth service | S, E | Code execution in the auth pod lets an attacker mint tokens for both organizations while the compromise lasts. The pod shares the `shared` node group with the router | ATT&CK T1606, T1611 | The most sensitive service has no stronger isolation than the router | **High** | SR-33 (proposed own node group; round 4) |
+| P-08 | Y6 nodes | E | A container escape on a node gives the attacker the node's instance role through the instance metadata service, and the credentials of other pods on that node | ATT&CK T1611, T1552.005; CIS EKS 4.x | IMDS hop limit, pod security baseline and runtime detection not stated | Medium | SR-37 |
+| P-09 | NetworkPolicies in CI | T (false assurance) | The "kind test in CI" passes because kind's default network plugin doesn't enforce NetworkPolicies. Every policy test passes whether or not the policy works | SP-11 | Test design | Medium | SR-37 |
+| P-10 | Kyverno | E | Kyverno is down during a deploy and the webhook is set to "ignore", so unsigned or privileged pods are admitted | ATT&CK T1610 | Failure mode not stated | Medium | SR-37 |
+| P-11 | Y7 OIDC | S, E | A coding agent pushes a branch. A workflow on that branch assumes the AWS role because its trust policy allows any ref of the repo (`repo:loicdjamen1/veteranaid:*`) | ATT&CK T1078.004; SLSA; SSDF PS.1 | Trust policy subject not specified | **High** | SR-38 |
+| P-12 | Y7 workflows | T | A branch edits `.github/workflows/` to use `pull_request_target` or an unpinned action that steals the GitHub token | ATT&CK T1195.002; OpenSSF Scorecard | No workflow rules written | **High** | SR-38 |
+| P-13 | Y8 browser agent | E | A Jira comment tells the browser agent to "check the AWS console"; the agent, in the founder's signed-in tab, changes a bucket policy | OWASP agentic threats (tool misuse); ATT&CK T1078 | Project instructions allowed console checks | **High** | Decided R3-3; SR-39 |
+| P-14 | Y8 GitHub App | E | The Claude GitHub App approves its own pull request, or edits CLAUDE.md to relax a rule | SSDF PO.2, PS.1 | No CODEOWNERS; review rule not tied to paths | Medium | SR-39 |
+| P-15 | Terraform state | I | `terraform plan` on a pull request writes RDS passwords into state or logs | ATT&CK T1552.001 | State location, access and content not designed | Medium | SR-38 |
+| P-16 | Database credentials | I | A database password mounted from Secrets Manager is read from a compromised pod's file system and reused from elsewhere in the VPC | ATT&CK T1552 | Passwords exist at all | Medium | Round 4 (RDS IAM authentication) |
+| P-17 | Detection | R | A Kyverno denial, a GuardDuty EKS finding, a KMS key scheduled for deletion or a bucket policy change raises no alert | NIST CSF DE.CM | D01 to D13 cover app events and tags only | Medium | SR-40 |
+| P-18 | Y9 responder | T, D | Someone fires matching events at the responder to disable a good partner's key repeatedly | ATT&CK T1499 | Event sources and action limits not stated | Low | SR-15 amendment |
+| P-19 | Y9 log archive | T, R | An admin of the log-archive account shortens retention or deletes the bucket | ATT&CK T1070 | Object Lock mode and archive-account access not stated | Low | SR-12 amendment |
+| P-20 | Y4 quarantine | I | A caseworker gets a presigned link to a file still in `quarantine/` | NFR-23 | Bucket policy for the prefix not stated | Medium | SR-36 |
+| P-21 | Y3 Cognito | S | The auth service accepts a Cognito access token from another app client, or an expired ID token | ASVS V10 | Validation rules not stated | Medium | SR-3 amendment |
+| P-22 | Repo files | - | `.env.example` still says 50 chat messages (B4) and "IAM task role" (ECS); CLAUDE.md rule 4 describes the removed token path (C50) | - | Stale text that builders read | Low | C52 |
+
+**Unchanged v1 areas re-checked:** access and routing (v1 T03 to T05) are now covered by P-01 and P-02 plus SR-1, SR-4 and SR-5. Partner API (v1 T14) is unchanged: SR-7 holds. Uploads with queues add P-04, P-05 and P-20. Account takeover (v1 AT-2) is unchanged.
+
+## 13. LINDDUN, rest of the design
+
+| Flow | Threat | Control |
+| --- | --- | --- |
+| Y1 router | **Data disclosure**: bodies of both organizations pass through one service | No body logging, no caching (SR-34) |
+| Y5 email | **Identifying, detecting**: addresses of both organizations in one sender; the sender name reveals the service | Sender per organization (R3-1); neutral sender (SR-14) |
+| D15/D16 queues | **Linking**: object IDs could be joined with the security log | IDs are random per organization; queues per organization (SR-35) |
+| Terraform state | **Data disclosure**: secrets in state | No passwords in state (SR-38) |
+
+## 14. Ranking and attack trees, whole design
+
+**Ranking by business impact** (worst day first):
+1. Cross-organization exposure: AI-01, P-01, P-02, P-04, P-07 (all now decided or covered by SR-26, SR-33 to SR-35)
+2. Delivery and agent compromise reaching AWS: P-11, P-12, P-13
+3. Malicious upload reaching a caseworker: P-05, P-20
+4. Chatbot harm: AI-04, AI-06, AI-12
+5. Platform escape: P-08, P-09, P-10
+6. Detection gaps: P-17, AI-15
+7. Account takeover (v1, unchanged), partner API (v1, unchanged)
+
+### AT-1 (v2): Virginia veteran data reaches a Maryland user
+
+- **OR: the API accepts a forged token** (P-01). *Control:* KMS signing, pinned algorithm, per-organization audience and organization check (SR-33).
+- **OR: the auth service is compromised and mints tokens** (P-07). *Control:* the key can't leave KMS; auth on its own node group (round 4); D14 to D22 alerts (SR-40).
+- **OR: a shared service holds both organizations' data or roles**
+  - Chat service (AI-01). *Control:* per organization (SR-26).
+  - Scanner through a ClamAV exploit (P-04). *Control:* per organization (SR-35).
+  - Email sender (P-06). *Control:* per organization (SR-35).
+  - Router logs or caches bodies (P-02, P-03). *Control:* SR-34.
+- **OR: CloudFront serves a cached response** (P-02). *Control:* no caching on API paths, `no-store` (SR-34).
+- **OR: wrong database, IDOR, wrong restore** (v1 T03, T05, T17). *Control:* per-organization users, keys and backups; X-ORG; restore drill (SR-1, SR-5, SR-13).
+
+### AT-2: A coding agent's change reaches AWS without the founder
+
+- **OR: a branch workflow gets AWS credentials** (P-11). *Control:* OIDC trust only for `main` and the `demo` environment with the founder as required reviewer; pull-request workflows get no AWS role (SR-38).
+- **OR: a workflow change steals tokens** (P-12). *Control:* no `pull_request_target`; actions pinned by commit SHA; read-only `GITHUB_TOKEN`; CODEOWNERS on `.github/` (SR-38, SR-39).
+- **OR: the browser agent acts in the AWS console** (P-13). *Control:* not allowed (R3-3, SR-39).
+- **OR: an unsigned image runs** (P-10). *Control:* Kyverno fails closed and checks the signature identity of the `main` workflow (SR-37).
+- **OR: the agent approves its own change** (P-14). *Control:* code-owner review by the founder, no bypass (SR-39).
+
+### AT-3: A malicious upload reaches a caseworker or the other organization
+
+- **OR: the scanner is exploited** (P-04). *Control:* per organization; only its own quarantine prefix; no egress except signature updates (SR-35, SR-37).
+- **OR: a forged "clean" verdict** (P-05). *Control:* verdict tag settable only by the scanner role; cleaner promotes only tagged objects (SR-36).
+- **OR: a link to a quarantined file** (P-20). *Control:* presigned links only for `clean/` (SR-36).
+- **OR: new malware ClamAV misses** (v1 R05). *Residual:* download only, `nosniff`, separate origin; founder to accept.
+
+## 15. What are we going to do about it? Security requirements, rest of the design
+
+**Proposed** until the founder agrees (round 4). Each record feature also carries X-ORG and X-VET.
+
+### Amendments
+
+| SR | Amendment | Finding |
+| --- | --- | --- |
+| SR-3 | The auth service accepts only Cognito ID tokens from the staff pool's admin-portal app client: checks issuer, audience (client ID), `token_use = id` and expiry. Self-sign-up stays off; users are created by admins only | P-21 |
+| SR-12 | The log archive uses S3 Object Lock in compliance mode for 12 months. The log-archive account has no workload roles; only the founder, with MFA, administers it | P-19 |
+| SR-15 | The responder acts only on events whose source is an AWS service or our own CloudWatch alarms; at most 3 actions an hour; every action alerts the founder | P-18 |
+| SR-16 | Add SR-38 and SR-39 as part of secure delivery | P-11, P-12 |
+| SR-25 | **Superseded by SR-35.** Queues stay per organization with IDs only | R3-1 |
+
+### SR-33: Internal tokens signed in KMS, bound to one organization
+- **Statement:** The auth service must sign internal tokens with an asymmetric AWS KMS key (ECC P-256, ES256) whose key policy allows `kms:Sign` only to the auth service role. Tokens carry issuer, audience (`api-maryland` or `api-virginia`), organization, subject, role, key ID and a 5-minute expiry. Each organization API accepts only ES256, only its own audience and organization, and only the published key ID. Proposed: the auth service runs on its own node group (round 4).
+- **Why:** If the signing key can be read, anyone can make a token for the other organization.
+- **Standard:** ASVS L2 V9 (self-contained tokens); OWASP API2; NIST CSF PR.AA-03.
+- **Tests:** tokens with `alg: none`, HS256 signed with the public key, the wrong audience, the wrong organization, an unknown key ID or an expiry 1 second ago all get "not found" and `access_denied` (`bad_token` or `wrong_org`); `kms:Sign` from any other role is denied.
+- **Events:** `access_denied` (`bad_token`, `wrong_org`).
+- **Done when:** the tests pass in CI (with a local signing stand-in using the same algorithm) and the KMS key policy check passes in the demo run.
+
+### SR-34: Edge never caches or stores veteran data
+- **Statement:** CloudFront must use a no-caching policy for every API path. Every API response carries `Cache-Control: no-store`. The router keeps no state, logs no request or response bodies, and routes only by the organization in the signed token. The ALB accepts traffic only from CloudFront.
+- **Why:** A cache or log in a shared service is a place where both organizations' data meet.
+- **Standard:** OWASP API8; ASVS L2 V14 (HTTP security configuration); NIST CSF PR.DS.
+- **Tests:** two veterans request the same path one after the other and each gets only their own data; every API response has `no-store`; the router's logs contain no body fields; a direct request to the ALB is refused.
+- **Done when:** the tests pass in CI and in the demo run.
+
+### SR-35: Scanner and email sender per organization (replaces the SR-25 consumer rule)
+- **Statement:** The malware scanner and the email sender must run once per organization, in that organization's namespace and node group, with one Pod Identity role each. The scanner role reads only its organization's `quarantine/` prefix and queue. The email sender gets a recipient address only from an auth-service route that returns the address for one user of its own organization, and keeps nothing.
+- **Why:** A shared parser of untrusted files with both organizations' roles turns one exploit into the worst day.
+- **Standard:** Saltzer and Schroeder, least common mechanism; ATT&CK T1190; ASVS L2 V12.
+- **Tests:** the Maryland scanner role can't read the Virginia bucket or queue; the Maryland email sender gets "not found" for a Virginia user; a NetworkPolicy test shows the Maryland scanner can't reach any Virginia service.
+- **Events:** `access_denied` (`wrong_org`).
+- **Done when:** the tests pass in CI on kind and in the demo run.
+
+### SR-36: Upload promotion only after a verified scan
+- **Statement:** Only the scanner and the cleaner roles of the organization can read `quarantine/`. The scan verdict is an object tag that only the scanner role may set (bucket policy). The cleaner promotes only objects tagged clean, with the same version ID it was told about. Presigned links are issued only for `clean/`. Objects in `clean/` are written with `Content-Disposition: attachment` and `Content-Type` set by us.
+- **Why:** A forged "clean" or a link into quarantine makes the scan pointless.
+- **Standard:** ASVS L2 V12 (files and resources); NFR-23.
+- **Tests:** the EICAR file is never reachable; another role setting the clean tag is denied; a presign request for `quarantine/` is refused; a file replaced after the scan (new version ID) isn't promoted.
+- **Done when:** the tests pass in CI.
+
+### SR-37: EKS baseline that fails closed
+- **Statement:** Nodes require IMDSv2 with a hop limit of 1. Kyverno runs with `failurePolicy: Fail` and enforces: images from our ECR by digest, signed by the GitHub Actions identity of `main`; no privileged, host network, host path or added capabilities; non-root, read-only root file system, seccomp RuntimeDefault; each organization's pods only in its namespace and node group. NetworkPolicies deny all ingress and egress by default and are enforced by the VPC CNI network policy agent. Cluster access uses EKS access entries only, admin through an IAM Identity Center role with MFA. GuardDuty EKS protection and runtime monitoring are on. The CI kind cluster uses a network plugin that enforces NetworkPolicies, and a canary test proves a blocked connection is blocked.
+- **Why:** If the platform fails open, every per-organization control above it can be skipped.
+- **Standard:** CIS Amazon EKS Benchmark; AWS FSBP (EKS); MITRE ATT&CK for Containers T1610, T1611; NIST SP 800-190.
+- **Tests:** an unsigned image, a privileged pod and a Maryland pod on the Virginia node group are refused; with Kyverno stopped, a pod is refused (not admitted); a pod reading IMDS gets no credentials; the canary blocked connection fails on kind.
+- **Done when:** the tests pass in CI on kind and the configuration check passes in the demo run.
+
+### SR-38: CI identity and pipeline integrity
+- **Statement:** Pull-request workflows get no AWS role. The AWS OIDC trust policy allows only `aud = sts.amazonaws.com` and `sub` equal to `repo:loicdjamen1/veteranaid:ref:refs/heads/main` (image build and sign) or `repo:loicdjamen1/veteranaid:environment:demo` (deploy), and the `demo` environment requires the founder's approval. Workflows never use `pull_request_target`; actions are pinned by commit SHA; `GITHUB_TOKEN` defaults to read-only; the repo holds no Actions secrets. Terraform state is in an encrypted, versioned bucket only the founder's role can read; RDS master passwords are managed by RDS in Secrets Manager, so no password is in state.
+- **Why:** The pipeline is the shortest path from an agent's branch to production.
+- **Standard:** NIST SSDF PO.3, PS.1, PS.2; SLSA Build L2; ATT&CK T1195.002; OpenSSF Scorecard (token permissions, pinned dependencies, dangerous workflow).
+- **Tests:** a workflow on a test branch calling `sts:AssumeRoleWithWebIdentity` gets AccessDenied; a CI lint (actionlint and a workflow security linter) fails on `pull_request_target`, unpinned actions or write-all permissions; a policy scan of the trust policy fails on a wildcard `sub`; a state file scan finds no password.
+- **Done when:** each test has run once and the lint runs on every pull request.
+
+### SR-39: Agent boundaries
+- **Statement:** No agent (Claude Code, Cowork with Claude in Chrome, the Claude GitHub App) acts in an AWS console tab or holds AWS or production credentials. The Claude GitHub App is installed on this repo only, can't approve pull requests or bypass rules, and has no admin permission. CODEOWNERS makes the founder the required reviewer for `.github/`, `infra/`, `helm/`, `CLAUDE.md`, `docs/security/` and the chat configuration (C1). A branch ruleset on `main` requires a pull request, code-owner review, passing checks, and allows no bypass and no force-push.
+- **Why:** Agents read untrusted content (tickets, pages, files). Their reach must stop where a mistake becomes hard to undo.
+- **Standard:** OWASP agentic AI threats (tool misuse, privilege compromise); NIST SSDF PO.2; NIST AI RMF GOVERN 1.
+- **Tests:** a configuration check (release and quarterly) of the app's permissions, CODEOWNERS and the ruleset; a pull request from the app touching `.github/` can't merge without the founder; D12 fires on a ruleset change.
+- **Done when:** the configuration check is recorded and D12 has fired in a test.
+
+### SR-40: Platform detection rules
+- **Statement:** The system must alert the security engineer within 15 minutes on: D14 a Kyverno denial; D15 a GuardDuty finding of high severity (EKS, runtime, S3, IAM); D16 a change to IAM roles, trust policies, SCPs or the OIDC provider; D17 a KMS key disabled or scheduled for deletion; D18 a bucket policy or Block Public Access change; D19 Bedrock model invocation logging turned on; D20 a denied `AssumeRoleWithWebIdentity` from GitHub; D21 a log delivery failure to the archive; D22 chat events from SR-8 above the D07 threshold per organization.
+- **Why:** These are the moves an attacker makes after getting in; the app events alone won't show them.
+- **Standard:** NIST CSF DE.CM, DE.AE; AWS FSBP; ATT&CK T1098, T1485, T1562.
+- **Tests:** each rule fires once in the demo run from a safe, reversible trigger.
+- **Done when:** each rule has fired once and the result is in the demo run log.
+
+## 16. Challenge log rows added (rest of the design)
+
+| # | Target | Challenge | Why it matters (plain words) | Required change | Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| C52 | `.env.example`, CLAUDE.md | Chat cap 50 (B4), "IAM task role" (ECS), rule 4 token path (C50) | Builders follow these files | Cap 20; Pod Identity wording; rule 4 per R1-2, R1-3 | Claude Code (ticket), founder review | Open |
+| C53 | HLD 6.1, HD-2 (AP-02) | Shared scanner and email sender with both roles | One exploit reaches both organizations | SR-35 (R3-1); HD-2 narrowed to edge and router only | EA | Agreed 2026-12-20 |
+| C54 | HLD 6.1, HD-3, ADR-12 | Token key in Secrets Manager; no audience or algorithm rule | Forged token = worst day | SR-33 (R3-2) | EA | Agreed 2026-12-20 |
+| C55 | Project instructions ("Azure portal checks"), README | Browser agent allowed in cloud console | Breaks the 2026-12-20 agent decision | Change the project instructions to R3-3 (founder edits the Claude project; Claude can't) | Founder | Agreed 2026-12-20; edit open |
+| C56 | HD-11, ADR-33 | Argo CD optional | Cluster-wide writer fed by Git | Mark ADR-33 "not adopted in release one" (R3-4) | EA | Agreed 2026-12-20 |
+| C57 | ADR-25, HLD 7.2 | OIDC trust subject and workflow rules not specified | Agent branch to AWS | SR-38 | EA, Claude Code | Open |
+| C58 | ADR-27, HLD 7.1 | NetworkPolicy test on kind can pass without enforcement | False assurance | SR-37 canary | Claude Code | Open |
+| C59 | L2-UPLOAD F07 | Verdict authentication not stated | Forged "clean" | SR-36 | EA | Open |
+| C60 | ADR-07, HLD 7.2 | CloudFront caching of API paths not stated | Cached veteran data served to others | SR-34 | EA | Open |
+
+## 17. Test plan additions (rest of the design)
+
+| SR | Test | Type | Where | Pass criterion |
+| --- | --- | --- | --- | --- |
+| SR-33 | `alg: none`, HS256 with public key, wrong audience, wrong organization, unknown key ID, expired | Integration, negative | CI | "not found"; `access_denied` logged |
+| SR-33 | `kms:Sign` from a non-auth role | Configuration check | REL (demo run) | AccessDenied |
+| SR-34 | Same path, two veterans; `no-store` on every response; no body in router logs; direct ALB request | Integration | CI, demo run | Own data only; header present; 0 bodies; refused |
+| SR-35 | Cross-organization bucket, queue and address lookups; NetworkPolicy | Integration, negative | CI (kind), demo run | Denied; "not found" |
+| SR-36 | EICAR; forged tag; presign on quarantine; replaced version | Integration | CI | Never reachable; denied; refused; not promoted |
+| SR-37 | Unsigned image; privileged pod; wrong node group; Kyverno stopped; IMDS from a pod; canary blocked connection | Integration, configuration | CI (kind), demo run | Each refused or blocked |
+| SR-38 | Branch workflow assumes role; workflow lint; trust policy scan; state scan | CI check, configuration | CI, REL | AccessDenied; lint fails on bad workflow; scan fails on wildcard; 0 passwords |
+| SR-39 | App permissions, CODEOWNERS, ruleset; app PR touching `.github/` | Configuration check | REL, Q | As stated; merge blocked |
+| SR-40 | D14 to D22 safe triggers | Manual, recorded | Demo run | Each alert received within 15 minutes |
+| SR-3 (amended) | Access token, wrong client ID, expired ID token | Integration | CI | Refused |
+
+**Scans are not pen tests.** The pen test before first go-live (test plan v0.2) now also covers: token forgery (SR-33), cache deception (SR-34), the upload pipeline (SR-36), and a container escape attempt in the demo cluster. It has not been done.
+
+## 18. Risk register additions (rest of the design)
+
+| ID | Risk | L | I | Score | Owner | Recommended treatment | Residual (L×I) | Founder sign-off |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R31 | Forged or minted internal token crosses organizations | 2 | 5 | 10 | Founder | **Reduce:** SR-33 (agreed R3-2); auth node group (round 4) | 1×5 = 5 | ☐ |
+| R32 | API response cached and served to another user | 2 | 5 | 10 | Founder | **Reduce:** SR-34 | 1×5 = 5 | ☐ |
+| R33 | Scanner exploit reaches both organizations | 2 | 5 | 10 | Founder | **Avoid:** SR-35 (agreed R3-1) | 1×4 = 4 | ☐ |
+| R34 | Unscanned file promoted by a forged verdict | 2 | 4 | 8 | Founder | **Reduce:** SR-36 | 1×4 = 4 | ☐ |
+| R35 | Agent branch or browser agent reaches AWS | 3 | 5 | 15 | Founder | **Avoid:** SR-38, SR-39 (R3-3, R3-4) | 1×5 = 5 | ☐ |
+| R36 | Platform fails open (Kyverno down, NetworkPolicy not enforced, IMDS reachable) | 2 | 4 | 8 | Founder | **Reduce:** SR-37 | 1×4 = 4 | ☐ |
+| R37 | Attacker activity in AWS goes unnoticed | 3 | 4 | 12 | Founder | **Reduce:** SR-40 | 2×3 = 6 | ☐ |
+
+## 19. Did we do a good enough job?
+
+| Check | Result |
+| --- | --- |
+| Every boundary crossing in architecture v2 section 4 has at least one threat and one SR | Yes, except HMIS (not designed, Q-07) and the grant report export (unchanged v1 FR-22) |
+| Every new SR has a named negative test | Yes |
+| Independence | Fresh session; design not written here; SA-1 recorded |
+| Anything self-approved by this review | No control is marked Done. Decisions are the founder's (rounds 1 to 3) |
+| Gaps left | HMIS (Q-07); per-organization AWS accounts (later, HD-6); pen test not done; Confluence pages not yet updated |
+
+## 20. Verdict, whole design (provisional until round 4)
+
+**Approve with changes.** No VeteranAid Block rule is broken by architecture v2 **with rounds 1 to 3 applied**. As drawn before those rounds, three items would have been Block under rule 1: the shared chat service, the shared scanner and the shared email sender.
+
+Before any build ticket for an area starts, its SRs must be agreed and in Jira:
+1. Login, roles and organization separation (next build): SR-33, SR-34, SR-37, SR-38, SR-39, plus SR-1 to SR-5.
+2. Uploads: SR-35, SR-36.
+3. Chatbot: SR-26 to SR-32 and the section 10b conditions (Q-01 closed in-Region).
+4. Architect updates: HD-2 narrowed, HD-3 to KMS signing, ADR-25 trust policy, ADR-33 not adopted, the L2-AI, L2-UPLOAD and L1 pages.
 
 ## Founder sign-off
 
