@@ -74,7 +74,7 @@ jobs:
       - name: Forbidden triggers and permissions (SR-38)
         run: |
           # Match only YAML keys and trigger lists, not comments or step names.
-          if grep -rnE '^\s*(-\s*)?pull_request_target\s*(:|$)|^\s*on:.*pull_request_target|permissions:\s*write-all' .github/workflows; then
+          if grep -rnE '^[[:space:]]*(-[[:space:]]*)?pull_request_target[[:space:]]*(:|$)|^[[:space:]]*on:[[:space:]]*(\[.*pull_request_target|.*pull_request_target)|^[[:space:]]*permissions:[[:space:]]*write-all([[:space:]]*(#.*)?$)' .github/workflows; then
             echo "::error::Forbidden by SR-38"; exit 1
           fi
       - name: actionlint (pinned, checksum verified)
