@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Version | v2.0, 2026-12-17 |
+| Version | v2.1, 2026-12-20 |
 | Status | **Design of record.** Supersedes `docs/architecture/hld.md` v0.5, `docs/architecture/dfd.drawio` and `docs/architecture/dfd/flows.md` (v1), which are kept unchanged for history |
 | Scope | The full production design. Only the demo profile is ever deployed, from the same modules (section 6) |
 | Owner | Enterprise architect (Claude); decisions by the founder, Loic Djamen |
@@ -38,6 +38,7 @@
 | v2.0 | 2026-12-17 | Network tiers made explicit: public, private, isolated; VPC endpoints for AWS APIs; NAT for allow-listed egress only | Data stores have no route to the internet | ADR-22 |
 | v2.0 | 2026-12-17 | Chat transcripts kept 30 days; one term "organization"; US English | Founder decisions | Decisions log, 2026-12-17 |
 | v2.0 | 2026-12-17 | New data flow diagram pages L2-AI, L2-UPLOAD and L2-LOG. v1 had level 1 only | The AI path, the upload pipeline and logging changed the most | - |
+| v2.1 | 2026-12-20 | Chat session context: the last 10 turns of the current session, held in memory only. D9 chat history is write-only: the chat service never reads it back. Coding agents are in the threat model scope and never hold AWS or production credentials | Fewer stored-injection paths and less personal data per model call; agents are a delivery risk | Decisions log, 2026-12-20 |
 
 ## 2. Data flow diagrams
 
@@ -63,7 +64,7 @@ Notation: external entities are white rectangles, processes are grey rounded rec
 | 7.4 Input screen | Our injection screen, then Bedrock Guardrails on the prompt. Flagged messages go to 7.9 | LLM01 prompt injection | SR-6, SR-22 |
 | 7.5 Retrieve | Queries only the knowledge base of the organization in the token, with an `org` filter set by our code | LLM08 vector and embedding weaknesses, LLM04 data and model poisoning (only reviewed content is indexed) | SR-19, SR-23 |
 | 7.6 Tool call | `get_my_case_status()` has no parameters; our code calls the organization's API with the veteran's own token, read scope only | LLM06 excessive agency | SR-20, SR-1 |
-| 7.7 Model call | In-Region call through a VPC endpoint. The system prompt holds no secrets or access rules | LLM07 system prompt leakage, LLM03 supply chain (approved model ARN only) | SR-24, ADR-44 |
+| 7.7 Model call | In-Region call through a VPC endpoint. The system prompt holds no secrets or access rules. Context is the current session's last 10 redacted turns only; D9 is never read back | LLM07 system prompt leakage, LLM03 supply chain (approved model ARN only) | SR-24, ADR-44 |
 | 7.8 Output check | Bedrock Guardrails on the answer, then our output filter. Plain text only | LLM05 improper output handling, LLM09 misinformation | SR-21, SR-6 |
 | 7.9 Refuse or hand off | Fixed reply or caseworker handoff; the chat text is not passed on | LLM09 misinformation | SR-6, FR-17 |
 | 7.10 Record | Redacted exchange to D9 through the organization's API; a security event to D10 without chat text | LLM02 sensitive information disclosure | SR-8, NFR-12, NFR-11 |
@@ -83,6 +84,7 @@ Every store has one owner, a classification, an organization key (how it is kept
 | D4 quarantine | Unscanned uploads | Program manager of the organization | Restricted | Organization's bucket, prefix `quarantine/`, organization's key | Until scanned (5 minutes, NFR-29); rejected files deleted | S3, one bucket per organization |
 | D5 clean file store | Cleaned, re-encoded documents | Program manager of the organization | Restricted | Organization's bucket and key | Same as the case (FR-23) | S3, one bucket per organization |
 | D8 chat counters | Random user ID and daily message count | Security engineer | Internal | Random ID only; no organization data | 2 days | Chat service cache |
+| D8b chat session context | The last 10 turns of the current chat session, redacted | Security engineer | Confidential | Bound to the signed-in session, which carries one organization | In memory only; gone when the session ends or after 15 minutes idle. Never written to disk, never read back from D9 | Chat service memory |
 | D9 chat history | Redacted chat exchanges | Security engineer (only reader) | Confidential | Inside D2 or D3, written through that organization's API | **30 days** (FR-17, decision 2026-12-17) | Organization database |
 | D10 security log | JSON events: IDs, role, organization, event, reason, request data. No veteran data, no chat text | Security engineer | Internal | `org` field on each event | 12 months (NFR-33) | CloudWatch Logs |
 | D11 / D12 audit tables | Who viewed or changed which record, and when (FR-29, FR-30) | Program manager of the organization | Confidential | Inside D2 or D3 | **Question Q-03** (proposed: same as the case) | Organization database |

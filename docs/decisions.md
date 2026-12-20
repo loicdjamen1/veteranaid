@@ -4,6 +4,10 @@ Every important decision, newest first. Colleagues read this before they work.
 
 | Date | Decision | Decided by | Why |
 | --- | --- | --- | --- |
+| 2026-12-20 | **Prompt 05 threat model runs in a fresh session** that loads only the AI Security Engineer skill and reads the repo | Loic Djamen (founder) | The architect who wrote architecture v2 should not threat-model it; an independent review is stronger evidence |
+| 2026-12-20 | **Chat memory:** the current session's last 10 redacted turns, in memory only. D9 chat history is write-only and never read back into a prompt | Loic Djamen (founder) | Removes a stored prompt-injection path (OWASP LLM01) and keeps less personal data in each model call |
+| 2026-12-20 | **Coding agents are in the threat model scope.** Claude Code, Cowork and the Claude GitHub App never hold AWS or production credentials, and nothing merges to `main` without the founder's review | Loic Djamen (founder) | A coding agent with deploy rights is a supply-chain risk (NIST SSDF, SLSA) |
+| 2026-12-20 | **The AI Security Engineer skill is updated** to current decisions: AWS, Cognito, own case status, architecture v2 inputs, chat memory and coding agents | Loic Djamen (founder) | The skill's Block rules must match the decisions it enforces |
 | 2026-12-17 | **Architecture v2 approved** (new files in `docs/architecture/v2/`; v1 kept and marked superseded). ADR-03 restored and marked superseded by ADR-42 (EKS); new ADR-43 and ADR-44 | Loic Djamen (founder) | The design documents must match the README and the approved stack; decisions are never overwritten |
 | 2026-12-17 | **Vector store: Amazon S3 Vectors** (ADR-43), one index per organization | Loic Djamen (founder) | Lowest cost at our size, no server to run, supports the `org` metadata filter |
 | 2026-12-17 | **Model region: us-east-1 in-Region only, no cross-region inference** (ADR-44, SR-24). If no suitable model runs in-Region, the question returns to the founder | Loic Djamen (founder) | Chat content stays inside the one approved region |
