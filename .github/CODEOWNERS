@@ -1,0 +1,8 @@
+# Founder-only paths (SR-39). With a one-person team the ruleset requires 0 approvals and only the
+# Repository admin role can merge, so this file documents the paths that only the founder merges.
+/.github/          @loicdjamen1
+/infra/            @loicdjamen1
+/helm/             @loicdjamen1
+/CLAUDE.md         @loicdjamen1
+/docs/security/    @loicdjamen1
+/api/chat/config/  @loicdjamen1
