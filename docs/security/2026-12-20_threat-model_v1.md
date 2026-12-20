@@ -455,6 +455,7 @@ All **Agreed** by the founder on 2026-12-20 (round 4). Each record feature also 
 - **Standard:** OWASP agentic AI threats (tool misuse, privilege compromise); NIST SSDF PO.2; NIST AI RMF GOVERN 1.
 - **Tests:** a configuration check (release and quarterly) of the app's permissions, CODEOWNERS and the ruleset; a pull request from the app touching `.github/` can't merge without the founder; D12 fires on a ruleset change.
 - **Done when:** the configuration check is recorded and D12 has fired in a test.
+- **Amendment (founder, 2026-12-20, one-person team):** GitHub won't let an author approve their own pull request, so a required approval can't be met by the founder alone. The `main` ruleset therefore requires a pull request and the passing CI checks (from VAID-43), with **0 required approvals**: the founder's merge is the review. "Restrict updates" lets only the Repository admin role (the founder) merge, through a pull request; there is no other bypass, no force-push and no deletion. CODEOWNERS stays as the list of founder-only paths. Tests: a direct push to `main` is refused; a pull request without passing checks can't merge; an actor with the write role (the Claude GitHub App) can't merge; a force-push is refused. **Residual (R38):** a tool acting under the founder's own GitHub sign-in has the admin role and could merge; the control is the agent rule "agents never merge" and the founder's review of the merge log. Later step: give agents their own GitHub identity.
 
 ### SR-40: Platform detection rules (**Agreed**)
 - **Statement:** The system must alert the security engineer within 15 minutes on: D14 a Kyverno denial; D15 a GuardDuty finding of high severity (EKS, runtime, S3, IAM); D16 a change to IAM roles, trust policies, SCPs or the OIDC provider; D17 a KMS key disabled or scheduled for deletion; D18 a bucket policy or Block Public Access change; D19 Bedrock model invocation logging turned on; D20 a denied `AssumeRoleWithWebIdentity` from GitHub; D21 a log delivery failure to the archive; D22 chat events from SR-8 above the D07 threshold per organization.
@@ -515,6 +516,7 @@ All **Agreed** by the founder on 2026-12-20 (round 4). Each record feature also 
 | R35 | Agent branch or browser agent reaches AWS | 3 | 5 | 15 | Founder | **Avoid:** SR-38, SR-39 (R3-3, R3-4) | 1×5 = 5 | ☐ |
 | R36 | Platform fails open (Kyverno down, NetworkPolicy not enforced, IMDS reachable) | 2 | 4 | 8 | Founder | **Reduce:** SR-37 | 1×4 = 4 | ☐ |
 | R37 | Attacker activity in AWS goes unnoticed | 3 | 4 | 12 | Founder | **Reduce:** SR-40 | 2×3 = 6 | ☐ |
+| R38 | A tool acting under the founder's GitHub sign-in merges to `main` (solo-owner ruleset has 0 approvals) | 2 | 4 | 8 | Founder | **Reduce:** SR-39 amendment (only admin merges, checks required); agents never merge; later a separate agent identity | 1×4 = 4 | ☐ |
 
 ## 19. Did we do a good enough job?
 
@@ -535,7 +537,7 @@ Before any build ticket for an area starts, its SRs must be agreed and in Jira:
 2. Uploads: SR-35, SR-36.
 3. Chatbot: SR-26 to SR-32 and the section 10b conditions (Q-01 closed in-Region).
 4. Architect updates: HD-2 narrowed to edge and router; HD-3 to KMS signing; node group `identity`; RDS IAM authentication; ADR-25 trust policy; ADR-33 not adopted; the L2-AI, L2-UPLOAD, L1 pages and the runtime view.
-5. The founder signs R25 to R37 in `risk-register.md`.
+5. The founder signs R25 to R38 in `risk-register.md`.
 
 ## 21. Jira (created 2026-12-20, founder approved)
 
@@ -565,5 +567,5 @@ All tickets are To Do. A ticket moves to Done only when its tests pass.
 | --- | --- | --- | --- |
 | SR-26 to SR-32 and amendments to SR-8, SR-15, SR-19, SR-23, SR-24 | ☑ Agreed in chat, rounds 1 and 2 | (to sign) | 2026-12-20 |
 | SR-33 to SR-41 and amendments to SR-3, SR-12, SR-15, SR-16, SR-25 | ☑ Agreed in chat, rounds 3 and 4 | (to sign) | 2026-12-20 |
-| Risks R25 to R37 | ☐ Signed in `risk-register.md` | | |
+| Risks R25 to R38 | ☐ Signed in `risk-register.md` | | |
 | Verdict | ☐ Accepted | | |

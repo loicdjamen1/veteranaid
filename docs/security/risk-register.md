@@ -47,7 +47,8 @@ Risk appetite (Company story): **zero tolerance** for cross-state exposure, vete
 | R35 | Agent branch or browser agent reaches AWS | 3 | 5 | 15 | Founder | **Avoid:** SR-38, SR-39 (R3-3, R3-4) | 1×5 = 5 | ☐ |
 | R36 | Platform fails open (Kyverno down, NetworkPolicy not enforced, IMDS reachable) | 2 | 4 | 8 | Founder | **Reduce:** SR-37 | 1×4 = 4 | ☐ |
 | R37 | Attacker activity in AWS goes unnoticed | 3 | 4 | 12 | Founder | **Reduce:** SR-40 | 2×3 = 6 | ☐ |
+| R38 | A tool acting under the founder's GitHub sign-in merges to `main` (solo-owner ruleset has 0 approvals) | 2 | 4 | 8 | Founder | **Reduce:** SR-39 amendment (only admin merges, checks required); agents never merge; later a separate agent identity | 1×4 = 4 | ☐ |
 
-R25 to R37 added 2026-12-20 from `2026-12-20_threat-model_v1.md` (architecture v2).
+R25 to R38 added 2026-12-20 from `2026-12-20_threat-model_v1.md` (architecture v2).
 
 Sign-off: ____________________ (Loic Djamen, founder)   Date: __________
