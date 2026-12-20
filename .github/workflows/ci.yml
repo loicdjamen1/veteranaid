@@ -73,7 +73,8 @@ jobs:
           if [ -n "$bad" ]; then echo "::error::Unpinned actions:"; echo "$bad"; exit 1; fi
       - name: No pull_request_target and no write-all permissions
         run: |
-          if grep -rnE 'pull_request_target|permissions:\s*write-all' .github/workflows; then
+          # Ignore comment lines, so this file can name the rule it enforces.
+          if grep -rnE '^[^#]*(pull_request_target|permissions:\s*write-all)' .github/workflows; then
             echo "::error::Forbidden by SR-38"; exit 1
           fi
       - name: actionlint (pinned, checksum verified)
