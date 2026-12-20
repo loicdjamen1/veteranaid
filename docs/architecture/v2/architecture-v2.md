@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Version | v2.1, 2026-12-20 |
+| Version | v2.2, 2026-12-20 (section 1.1 overrides) |
 | Status | **Design of record.** Supersedes `docs/architecture/hld.md` v0.5, `docs/architecture/dfd.drawio` and `docs/architecture/dfd/flows.md` (v1), which are kept unchanged for history |
 | Scope | The full production design. Only the demo profile is ever deployed, from the same modules (section 6) |
 | Owner | Enterprise architect (Claude); decisions by the founder, Loic Djamen |
@@ -39,6 +39,27 @@
 | v2.0 | 2026-12-17 | Chat transcripts kept 30 days; one term "organization"; US English | Founder decisions | Decisions log, 2026-12-17 |
 | v2.0 | 2026-12-17 | New data flow diagram pages L2-AI, L2-UPLOAD and L2-LOG. v1 had level 1 only | The AI path, the upload pipeline and logging changed the most | - |
 | v2.1 | 2026-12-20 | Chat session context: the last 10 turns of the current session, held in memory only. D9 chat history is write-only: the chat service never reads it back. Coding agents are in the threat model scope and never hold AWS or production credentials | Fewer stored-injection paths and less personal data per model call; agents are a delivery risk | Decisions log, 2026-12-20 |
+| v2.2 | 2026-12-20 | Section 1.1 added: overrides O-1 to O-13 from the threat model decisions | Founder decisions after the independent threat model; the body is updated in the next version | Decisions log, 2026-12-20 |
+
+### 1.1 Overrides from the threat model of 2026-12-20 (read before building)
+
+The founder decided these on 2026-12-20 (`docs/decisions.md`; threat model `docs/security/2026-12-20_threat-model_v1.md`). **Where this document says otherwise, the decision below wins.** Added by the AI Security Engineer; the architect folds them into the sections, diagrams and ADRs in the next version (challenge log C42 to C62).
+
+| # | Overrides | Decision | Requirement |
+| --- | --- | --- | --- |
+| O-1 | 5.2 component 7.0; ADR-40; HD-2 | Chat service runs **once per organization** (namespace, node group, role) | SR-26 |
+| O-2 | 2.1 step 7.6; I-17; ADR-40 | **No case-status tool in the chat pipeline.** The website shows a status card from the organization API; the model never receives case data; the chat service holds no token an organization API accepts | SR-27 |
+| O-3 | ADR-44; Q-01 | In-Region Bedrock in us-east-1 through the **`bedrock-mantle`** private endpoint, SigV4 only, no Bedrock API keys, stateless; Guardrails **Classic** tier; SCP over both Bedrock endpoints. Q-01 closes after the founder's console check | SR-24 |
+| O-4 | 5.2 components 6.0 and 9.0; HD-2; SR-25 | Malware scanner and email sender run **once per organization**. HD-2 (shared services) now covers only the edge and router | SR-35 |
+| O-5 | HD-3; component 2.0 | Internal tokens signed with an **asymmetric AWS KMS key (ES256)** that never leaves KMS; per-organization audience; pinned algorithm | SR-33 |
+| O-6 | 5.1 runtime view; ADR-42 | Auth service runs alone on its own node group **`identity`** | SR-33 |
+| O-7 | ADR-05; ADR-12 | Application database users sign in with **RDS IAM authentication**; only the RDS-managed master password exists | SR-41 |
+| O-8 | ADR-33; HD-11 | **Argo CD not adopted** in release one; deploys from GitHub Actions on `main` with the founder's approval | SR-38 |
+| O-9 | ADR-25 | GitHub OIDC trust only for `main` and the `demo` environment; pull-request workflows get no AWS role | SR-38 |
+| O-10 | ADR-07 (CloudFront) | No caching on API paths; `Cache-Control: no-store` on every API response | SR-34 |
+| O-11 | L2-UPLOAD F07 | Scan verdict is an object tag only the scanner role can set; only clean files get links | SR-36 |
+| O-12 | HLD 7.1 (local profile) | Local stand-ins, same control: the auth container generates its ES256 key pair in memory at start-up (never in `.env` or a file); per-organization database users with passwords from `.env` (Postgres containers can't do IAM sign-in); `clamav-maryland` and `clamav-virginia` containers (separation never differs by profile) | SR-18, SR-33, SR-35, SR-41 |
+| O-13 | Project instructions; README | No agent acts in an AWS console tab | SR-39 |
 
 ## 2. Data flow diagrams
 
