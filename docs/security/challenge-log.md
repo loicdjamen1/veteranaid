@@ -59,3 +59,32 @@ Targets: REQ = `docs/requirements.md` v2.3 · SR = Confluence "Security requirem
 | C39 | All tools | As a prompt injection hidden in a Jira ticket or Confluence page, I instruct the AI agent working in the founder's browser to change settings. Claude acts with the founder's full sign-in in Jira, Confluence and GitHub. | Too much agency for one actor (OWASP agentic AI guidance). | Keep the rule that destructive or permission changes need the founder's OK. Later: a dedicated bot account with scoped tokens for Jira and Confluence. Record agent changes in the decisions log. | Founder | Open |
 | C40 | DI | Application logs: location "to confirm", read by "staff admin and engineers". | App logs are where personal data leaks by accident. | Define the location and readers in the HLD; NFR-12's log scan covers app logs too. | EA | Open |
 | C41 | REPO, README | README says the VA "file number" is in the profile and "fake data except production". | Public documents describe sensitive fields and a weaker rule. | Update after B3 to B5 and C34. | PO | Open |
+
+
+## Architecture v2 threat model (2026-12-20)
+
+Source: `2026-12-20_threat-model_v1.md`.
+
+| # | Target | Challenge | Why it matters (plain words) | Required change | Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| C42 | ARCH 5.2 (7.0), ADR-40 | Chat service is shared across organizations with one role for both knowledge bases | One bug mixes organizations | SR-26 | Founder, then EA | Agreed 2026-12-20 |
+| C43 | ADR-40 vs L2-AI | Who triggers the tool, and does status reach the model? | Different threats, different tests | Status card by our code (R1-2); EA removes 7.6 from the chat pipeline, drops I-17, updates ADR-40 and L2-AI | EA | Agreed 2026-12-20; design change open |
+| C44 | ADR-44, SR-24, Q-01 | In-Region route may be `bedrock-mantle`, not `bedrock-runtime`; Guardrails Standard is cross-Region | The residency guard misses the real call path | Amended SR-24; new ADR naming `bedrock-mantle` | EA; founder runs the console check | Agreed 2026-12-20; Q-01 open |
+| C45 | ARCH 2.1 (7.6, 7.10) | Token for the tool call and the D9 write | Pod compromise acts as every chatting veteran | SR-27 (rewritten after R1-2) | EA | Agreed 2026-12-20 |
+| C46 | ARCH 2.1 (7.3, 7.4) | Screening runs on the message only | Indirect injection through status and passages | SR-28 | EA | Agreed 2026-12-20 |
+| C47 | SR-23, ARCH 14.0 | No ingestion approval workflow | Poisoned guidance tells veterans they qualify | Amended SR-23 | PO, EA | Agreed 2026-12-20 |
+| C48 | DFD L2-AI | D8b missing; knowledge base drawn in two boundaries | We threat-model what is drawn | DM-2, DM-3 | EA | Open |
+| C49 | SR-8, D07 | No chat event types | Detection rule can't fire | Amended SR-8 | Security engineer | Agreed 2026-12-20 |
+| C50 | CLAUDE.md rule 4 | Still says the tool "calls the organization's API with the veteran's own token" | Claude Code builds from CLAUDE.md; it would rebuild the path we removed | Rewrite rule 4 for R1-2, R1-3, SR-26, SR-27; add the SR-32 rule that the encoded fixtures folder is data | EA, founder review | Open |
+| C51 | REQ NFR-24, FR-17 | "0 names" can't be tested; FR-17 still describes the tool reading status | Untestable target; stale requirement | Re-word NFR-24 (R2-2); update FR-17 and the product requirements for R1-2 and R2-3 | PO | Open |
+| C52 | `.env.example`, CLAUDE.md | Chat cap 50 (B4), "IAM task role" (ECS), rule 4 token path (C50) | Builders follow these files | Cap 20; Pod Identity wording; rule 4 per R1-2, R1-3 | Claude Code (ticket), founder review | Open |
+| C53 | HLD 6.1, HD-2 (AP-02) | Shared scanner and email sender with both roles | One exploit reaches both organizations | SR-35 (R3-1); HD-2 narrowed to edge and router only | EA | Agreed 2026-12-20 |
+| C54 | HLD 6.1, HD-3, ADR-12 | Token key in Secrets Manager; no audience or algorithm rule | Forged token = worst day | SR-33 (R3-2) | EA | Agreed 2026-12-20 |
+| C55 | Project instructions ("Azure portal checks"), README | Browser agent allowed in cloud console | Breaks the 2026-12-20 agent decision | Change the project instructions to R3-3 (founder edits the Claude project; Claude can't) | Founder | Agreed 2026-12-20; edit open |
+| C56 | HD-11, ADR-33 | Argo CD optional | Cluster-wide writer fed by Git | Mark ADR-33 "not adopted in release one" (R3-4) | EA | Agreed 2026-12-20 |
+| C57 | ADR-25, HLD 7.2 | OIDC trust subject and workflow rules not specified | Agent branch to AWS | SR-38 | EA, Claude Code | Open |
+| C58 | ADR-27, HLD 7.1 | NetworkPolicy test on kind can pass without enforcement | False assurance | SR-37 canary | Claude Code | Open |
+| C59 | L2-UPLOAD F07 | Verdict authentication not stated | Forged "clean" | SR-36 | EA | Open |
+| C60 | ADR-07, HLD 7.2 | CloudFront caching of API paths not stated | Cached veteran data served to others | SR-34 | EA | Open |
+| C61 | HLD 7.2, ADR-42 | Auth service on the shared node group | Escape from the router lands next to the token signer | Node group `identity` (R4-1) | EA | Agreed 2026-12-20 |
+| C62 | ADR-05, ADR-12, `.env.example` | Database passwords | Copyable credential for veteran data | SR-41 (R4-2); local stand-in in HLD 7.1 | EA, Claude Code | Agreed 2026-12-20 |

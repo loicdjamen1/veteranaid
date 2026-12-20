@@ -20,6 +20,20 @@ Source events are the JSON security log (login_succeeded, login_failed, access_d
 | D12 | A new GitHub app, deploy key, webhook or collaborator, or a branch protection change | Any | High | Confirm with the founder; remove if unknown |
 | D13 | An AWS resource without the required tags, or a demo resource still running more than 12 hours after bring-up | Any | Medium | Run `make demo-down` and the leftover check (NFR-46); with the founder's go |
 
+D14 to D22 added 2026-12-20 (SR-40, architecture v2 threat model):
+
+| ID | Pattern | Threshold | Severity | First response |
+| --- | --- | --- | --- | --- |
+| D14 | Kyverno admission denial | Any | High | Check who deployed what; PB7 if unexpected |
+| D15 | GuardDuty finding of high severity (EKS, runtime, S3, IAM) | Any | **Critical** | PB7; isolate the node or pod |
+| D16 | Change to IAM roles, trust policies, SCPs or the GitHub OIDC provider | Any | High | Confirm with the founder; revert if unknown |
+| D17 | KMS key disabled or scheduled for deletion | Any | **Critical** | Cancel the deletion; PB7 |
+| D18 | Bucket policy or Block Public Access change | Any | High | Confirm; revert if unknown |
+| D19 | Bedrock model invocation logging turned on | Any | High | Turn off; check what was logged (SR-24) |
+| D20 | Denied `AssumeRoleWithWebIdentity` from GitHub | Any | High | Check which branch or workflow tried (SR-38) |
+| D21 | Security log delivery to the archive fails | Any | High | Fix delivery; check for a gap |
+| D22 | Chat events (`chat_input_blocked`, `chat_output_blocked`, `chat_tool_denied`) per organization | ≥ 5 in 1 hour | Medium | PB5 (replaces the D07 source) |
+
 ## Incident playbooks
 
 Each playbook follows six steps: detect, contain, assess, notify, recover, learn.
@@ -72,6 +86,18 @@ Each playbook follows six steps: detect, contain, assess, notify, recover, learn
 1. **Revoke** the key, then issue a new one through the partner's verified contact.
 2. **Assess:** referrals created or read with the old key.
 3. Tell the partner.
+
+### PB7: Platform compromise (EKS, AWS account or pipeline)
+
+1. **Contain:** cordon and drain the affected node; for a pipeline event, disable the GitHub OIDC role's trust (the founder does this in the console).
+2. **Assess:** CloudTrail, EKS audit logs and GuardDuty findings; which roles were used and what they touched. Check X-ORG on any data reached.
+3. **Founder decides on notifications** (PB1 applies if any veteran data may have crossed organizations).
+4. **Recover:** rebuild the node group from the module; rotate the KMS-signed token key version; re-run SR-37 and SR-38 checks.
+5. **Learn:** update the threat model.
+
+### AI kill switch (amended, SR-15)
+
+The chat service reads `CHATBOT_ENABLED` on every request (cache at most 30 seconds). If it can't read the setting, chat is off. Turning it off clears all session context. The responder acts only on AWS-sourced events or our alarms, at most 3 actions an hour, and every action alerts the founder.
 
 ## Exercise
 

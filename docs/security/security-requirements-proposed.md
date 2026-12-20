@@ -1,5 +1,7 @@
 # Security requirements: proposed changes (v0.3)
 
+> **Status 2026-12-20:** SR-1 to SR-9 amendments and SR-10 to SR-24 are **Agreed** (founder, 2026-12-20). SR-20 is superseded by SR-27 and the status card (the chat service calls no case-status tool). SR-25 is superseded by SR-35. SR-26 to SR-41 and the latest amendments are in `2026-12-20_threat-model_v1.md`. Agreed is not Done.
+
 Status: **Proposed**, 2026-12-01; SR-18 added 2026-12-16; SR-19 to SR-25 added 2026-12-17 (AI assistant and new services, Prompt 02). v0.2: SR-6 changed for the own-case-status decision. Nothing here replaces the Confluence page or the Jira tickets until the founder agrees. After agreement, the Confluence page and VAID-16 to VAID-24 are updated, and new tickets are drafted for SR-10 to SR-17 (design before create).
 
 Each record test includes:
@@ -121,6 +123,9 @@ Each record test includes:
 - **Priority:** must. Layer: prevent.
 
 ### SR-20: Read-only chat tool limited to the veteran's own case
+
+> **Superseded 2026-12-20** by SR-27 and the status-card decision: the website shows the status card; the chat service holds no veteran token and calls no case-status tool.
+
 - **Statement:** The chatbot has one tool, `get_my_case_status()`, with no parameters. Our code calls the organization's API with the veteran's own short-lived token (read scope only). The API runs the SR-1 check and returns stage, last-updated date, next step and stale flag only.
 - **Why:** If the model could pass an ID it could be talked into reading someone else's case (OWASP LLM06 excessive agency, LLM01).
 - **Standard:** OWASP LLM06, LLM01; OWASP API Top 10 API1 (object-level authorization). MITRE ATLAS AML.T0053.

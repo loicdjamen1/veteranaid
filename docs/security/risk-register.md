@@ -34,4 +34,21 @@ Risk appetite (Company story): **zero tolerance** for cross-state exposure, vete
 | R23 | The demo or local profile drifts weaker than production (a control switched off "just for the demo") | 2 | 4 | 8 | Founder | **Reduce:** AP-04, SR-18, CLAUDE.md profiles rule, CI parity checks | 1×4 = 4 | ☐ |
 | R24 | Demo resources are left running after teardown and run up cost | 3 | 2 | 6 | Founder | **Reduce:** `make demo-down` with the leftover check (NFR-46), $25 budget alerts and spend limit, D13 | 1×2 = 2 | ☐ |
 
+| R25 | Shared chat service mixes organizations' context or knowledge bases | 2 | 5 | 10 | Founder | **Reduce:** SR-26 (agreed), SR-30. Can't be accepted above L1 under the risk appetite | 1×5 = 5 | ☐ |
+| R26 | Chat pod compromise used to act as chatting veterans | 2 | 4 | 8 | Founder | **Avoid:** R1-2 and SR-27, the chat pod holds no token the organization APIs accept | 1×2 = 2 | ☐ |
+| R27 | Chat content leaves us-east-1, or a long-lived Bedrock API key is used | 3 | 4 | 12 | Founder | **Avoid:** amended SR-24; chatbot stays deferred until Q-01 closes in-Region | 1×4 = 4 | ☐ |
+| R28 | Poisoned guidance or indirect injection makes the chatbot promise a benefit | 3 | 4 | 12 | Founder | **Reduce:** SR-28, amended SR-23, SR-22 | 2×3 = 6 | ☐ |
+| R29 | Names or addresses in free text reach Bedrock and D9 despite redaction | 3 | 3 | 9 | Founder | **Reduce:** SR-28 with the Guardrails Classic PII filter (R2-2). **Residual for the founder to accept:** no filter finds every name | 2×3 = 6 | ☐ |
+| R30 | Injection text in the repo steers a coding agent | 2 | 3 | 6 | Founder | **Reduce:** SR-32, founder review before merge (rule 11) | 1×3 = 3 | ☐ |
+| R31 | Forged or minted internal token crosses organizations | 2 | 5 | 10 | Founder | **Reduce:** SR-33 (R3-2); auth node group `identity` (R4-1) | 1×5 = 5 | ☐ |
+| R32 | API response cached and served to another user | 2 | 5 | 10 | Founder | **Reduce:** SR-34 | 1×5 = 5 | ☐ |
+| R33 | Scanner exploit reaches both organizations | 2 | 5 | 10 | Founder | **Avoid:** SR-35 (agreed R3-1) | 1×4 = 4 | ☐ |
+| R34 | Unscanned file promoted by a forged verdict | 2 | 4 | 8 | Founder | **Reduce:** SR-36 | 1×4 = 4 | ☐ |
+| R35 | Agent branch or browser agent reaches AWS | 3 | 5 | 15 | Founder | **Avoid:** SR-38, SR-39 (R3-3, R3-4) | 1×5 = 5 | ☐ |
+| R36 | Platform fails open (Kyverno down, NetworkPolicy not enforced, IMDS reachable) | 2 | 4 | 8 | Founder | **Reduce:** SR-37 | 1×4 = 4 | ☐ |
+| R37 | Attacker activity in AWS goes unnoticed | 3 | 4 | 12 | Founder | **Reduce:** SR-40 | 2×3 = 6 | ☐ |
+| R38 | A tool acting under the founder's GitHub sign-in merges to `main` (solo-owner ruleset has 0 approvals) | 2 | 4 | 8 | Founder | **Reduce:** SR-39 amendment (only admin merges, checks required); agents never merge; later a separate agent identity | 1×4 = 4 | ☐ |
+
+R25 to R38 added 2026-12-20 from `2026-12-20_threat-model_v1.md` (architecture v2).
+
 Sign-off: ____________________ (Loic Djamen, founder)   Date: __________
